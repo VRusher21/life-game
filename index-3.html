@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LIFE GAME — Твоя жизнь как игра</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0a1a;
+      --bg-card: #15132b;
+      --bg-card-hover: #1c1a36;
+      --border: #2a2748;
+      --purple: #7c5cff;
+      --purple-light: #9b7fff;
+      --gold: #f5c542;
+      --gold-dim: #c9a227;
+      --green: #34d399;
+      --red: #f87171;
+      --text: #f1f0ff;
+      --text-muted: #9b97b8;
+      --text-dim: #6b6790;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== LAYOUT ===== */
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: linear-gradient(180deg, #0f0d22 0%, #0b0a1a 100%);
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      padding: 20px 16px 100px;
+      overflow-y: auto;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== BOTTOM NAV ===== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(15, 13, 34, 0.95);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 24px;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 6px 12px;
+      transition: color 0.2s;
+    }
+
+    .nav-item.active {
+      color: var(--purple-light);
+    }
+
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ===== PROFILE HEADER ===== */
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), #4f46e5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+      border: 2px solid var(--gold);
+    }
+
+    .profile-info h1 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .profile-info .rank {
+      font-size: 13px;
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    .xp-bar-container {
+      margin-top: 6px;
+    }
+
+    .xp-bar {
+      height: 8px;
+      background: #2a2748;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    .xp-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ===== PROGRESS RINGS & BARS ===== */
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .progress-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: #2a2748;
+      border-radius: 3px;
+      flex: 1;
+      margin: 0 12px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+
+    .progress-percent {
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 36px;
+      text-align: right;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple), #6d4aff);
+      color: white;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+      color: #1a1500;
+      width: 100%;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* ===== QUESTS ===== */
+    .quest-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      transition: background 0.2s;
+    }
+
+    .quest-item:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .quest-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      margin-top: 2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .quest-check.done {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .quest-check.done::after {
+      content: '✓';
+      color: #0b0a1a;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .quest-content {
+      flex: 1;
+    }
+
+    .quest-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .quest-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .quest-xp {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .quest-item.completed .quest-title {
+      text-decoration: line-through;
+      color: var(--text-dim);
+    }
+
+    /* ===== MISSION CARD ===== */
+    .mission-card {
+      background: linear-gradient(145deg, #1a1735, #15132b);
+      border: 1px solid #3b3566;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mission-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--purple));
+    }
+
+    .mission-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .mission-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .mission-direction {
+      font-size: 12px;
+      color: var(--purple-light);
+      margin-top: 2px;
+    }
+
+    .mission-progress-big {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--gold);
+      margin: 8px 0;
+    }
+
+    /* ===== MEMORY ===== */
+    .memory-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .memory-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .memory-date {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .memory-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: rgba(124, 92, 255, 0.15);
+      color: var(--purple-light);
+      font-weight: 500;
+    }
+
+    .tag.gratitude {
+      background: rgba(245, 197, 66, 0.15);
+      color: var(--gold);
+    }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #15132b;
+      border-radius: 24px 24px 0 0;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px 20px 40px;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      background: #0f0d22;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--purple);
+    }
+
+    .form-textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    /* ===== SECTION HEADER ===== */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state p {
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    /* ===== STATS ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ===== RESULT BADGE ===== */
+    .result-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 8px;
+      margin-top: 6px;
+    }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: #1c1a36;
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 300;
+      transition: transform 0.3s ease;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== TABS ===== */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tab {
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: white;
+    }
+
+    /* ===== MOTIVATION ===== */
+    .motivation {
+      background: linear-gradient(135deg, rgba(124,92,255,0.15), rgba(245,197,66,0.1));
+      border: 1px solid rgba(124,92,255,0.3);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* ===== LEVEL UP ===== */
+    .level-up-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 400;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    .level-up-overlay.active {
+      display: flex;
+    }
+
+    .level-up-content {
+      text-align: center;
+      animation: levelPop 0.5s ease;
+    }
+
+    @keyframes levelPop {
+      0% { transform: scale(0.5); opacity: 0; }
+      60% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .level-up-crown {
+      font-size: 64px;
+      margin-bottom: 12px;
+    }
+
+    .level-up-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .level-up-subtitle {
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ===== HOME SCREEN ===== -->
+    <div id="screen-home" class="screen active">
+      <div class="profile-header">
+        <div class="avatar" id="player-avatar">L</div>
+        <div class="profile-info">
+          <h1 id="player-name">Игрок</h1>
+          <div class="rank" id="player-rank">Новичок</div>
+          <div class="xp-bar-container">
+            <div class="xp-text">
+              <span id="xp-current">0</span>
+              <span id="xp-needed">/ 100 XP</span>
+            </div>
+            <div class="xp-bar">
+              <div class="xp-bar-fill" id="xp-bar-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="motivation" id="motivation-text">
+        Ты на правильном пути. Продолжай!
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Твой прогресс</div>
+      </div>
+
+      <div class="card">
+        <div id="directions-progress">
+          <!-- filled by JS -->
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Активные миссии</div>
+        <button class="btn-icon" onclick="openModal('mission')" title="Новая миссия">+</button>
+      </div>
+      <div id="missions-list">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <!-- ===== QUESTS SCREEN ===== -->
+    <div id="screen-quests" class="screen">
+      <div class="section-header">
+        <div class="section-title">Квесты</div>
+        <button class="btn-icon" onclick="openModal('quest')" title="Новый квест">+</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="active" onclick="filterQuests('active')">Активные</button>
+        <button class="tab" data-tab="done" onclick="filterQuests('done')">Выполненные</button>
+      </div>
+
+      <div id="quests-list">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <!-- ===== MEMORY SCREEN ===== -->
+    <div id="screen-memory" class="screen">
+      <div class="section-header">
+        <div class="section-title">Архив памяти</div>
+        <button class="btn-icon" onclick="openModal('memory')" title="Новая запись">+</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-mem="all" onclick="filterMemory('all')">Все</button>
+        <button class="tab" data-mem="observation" onclick="filterMemory('observation')">Наблюдения</button>
+        <button class="tab" data-mem="gratitude" onclick="filterMemory('gratitude')">Благодарности</button>
+        <button class="tab" data-mem="result" onclick="filterMemory('result')">Результаты</button>
+      </div>
+
+      <div id="memory-list">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <!-- ===== STATS SCREEN ===== -->
+    <div id="screen-stats" class="screen">
+      <div class="section-header">
+        <div class="section-title">Статистика</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-level">1</div>
+          <div class="stat-label">Уровень</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-xp">0</div>
+          <div class="stat-label">Всего XP</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-quests">0</div>
+          <div class="stat-label">Квестов</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-memories">0</div>
+          <div class="stat-label">Записей</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Прогресс по направлениям</div>
+        <div id="stats-directions">
+          <!-- filled by JS -->
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 12px;">
+        <div class="card-title">Достижения</div>
+        <div id="achievements-list">
+          <!-- filled by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-screen="home" onclick="switchScreen('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Главная
+      </button>
+      <button class="nav-item" data-screen="quests" onclick="switchScreen('quests')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Квесты
+      </button>
+      <button class="nav-item" data-screen="memory" onclick="switchScreen('memory')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Память
+      </button>
+      <button class="nav-item" data-screen="stats" onclick="switchScreen('stats')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Статистика
+      </button>
+    </nav>
+  </div>
+
+  <!-- ===== MODALS ===== -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="modal-content">
+      <!-- dynamic content -->
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Level Up -->
+  <div class="level-up-overlay" id="level-up">
+    <div class="level-up-content">
+      <div class="level-up-crown">👑</div>
+      <div class="level-up-title">Уровень повышен!</div>
+      <div class="level-up-subtitle" id="level-up-text">Ты становишься сильнее!</div>
+      <button class="btn btn-gold" style="width: auto; padding: 12px 32px;" onclick="closeLevelUp()">Продолжить</button>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DATA MODEL ====================
+    const STORAGE_KEY = 'life_game_v1';
+
+    const RANKS = [
+      { min: 1, name: 'Новичок' },
+      { min: 5, name: 'Исследователь' },
+      { min: 10, name: 'Эксперт' },
+      { min: 15, name: 'Мастер' },
+      { min: 20, name: 'Легенда' },
+      { min: 30, name: 'Архитектор жизни' }
+    ];
+
+    const DEFAULT_DIRECTIONS = [
+      { id: 'earn', name: 'Заработок', icon: '₽', color: '#f5c542' },
+      { id: 'content', name: 'Контент', icon: '▶', color: '#7c5cff' },
+      { id: 'music', name: 'Музыка', icon: '♪', color: '#34d399' },
+      { id: 'body', name: 'Тело', icon: '💪', color: '#f87171' },
+      { id: 'richness', name: 'Насыщенность', icon: '✨', color: '#60a5fa' }
+    ];
+
+    let state = {
+      player: {
+        name: 'Игрок',
+        level: 1,
+        xp: 0,
+        totalXp: 0,
+        totalEarned: 0          // общий итог заработанных денег
+      },
+      directions: [...DEFAULT_DIRECTIONS],
+      missions: [],
+      quests: [],
+      memories: [],
+      achievements: [],
+      settings: {
+        lastDailyCheck: null
+      }
+    };
+
+    // ==================== XP & LEVEL ====================
+    function xpForLevel(level) {
+      return Math.floor(100 * Math.pow(1.35, level - 1));
+    }
+
+    function getRank(level) {
+      let rank = RANKS[0].name;
+      for (const r of RANKS) {
+        if (level >= r.min) rank = r.name;
+      }
+      return rank;
+    }
+
+    function addXp(amount, directionId = null) {
+      const oldLevel = state.player.level;
+      state.player.xp += amount;
+      state.player.totalXp += amount;
+
+      // Level up loop
+      while (state.player.xp >= xpForLevel(state.player.level)) {
+        state.player.xp -= xpForLevel(state.player.level);
+        state.player.level += 1;
+      }
+
+      if (state.player.level > oldLevel) {
+        showLevelUp(state.player.level);
+        unlockAchievement('level_' + state.player.level);
+      }
+
+      save();
+      renderAll();
+    }
+
+    // ==================== STORAGE ====================
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function load() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+
+          // Миграция старых названий направлений
+          if (state.directions && state.directions.length) {
+            state.directions = state.directions.map(d => {
+              if (d.id === 'health' || d.name === 'Здоровье') {
+                return { ...d, id: 'body', name: 'Тело', icon: '💪' };
+              }
+              if (d.id === 'self' || d.name === 'Саморазвитие') {
+                return { ...d, id: 'richness', name: 'Насыщенность', icon: '✨' };
+              }
+              return d;
+            });
+          }
+
+          // Миграция player.totalEarned
+          if (state.player.totalEarned === undefined) {
+            state.player.totalEarned = 0;
+            // Посчитаем из уже сохранённых результатов
+            state.memories.forEach(m => {
+              if (m.type === 'result' && m.amount) {
+                state.player.totalEarned += Number(m.amount) || 0;
+              }
+            });
+          }
+
+          // Обновляем missions с старыми directionId
+          state.missions.forEach(m => {
+            if (m.directionId === 'health') m.directionId = 'body';
+            if (m.directionId === 'self') m.directionId = 'richness';
+          });
+          state.quests.forEach(q => {
+            if (q.directionId === 'health') q.directionId = 'body';
+            if (q.directionId === 'self') q.directionId = 'richness';
+          });
+
+        } catch (e) {
+          console.error('Load error', e);
+        }
+      }
+    }
+
+    // ==================== RENDER ====================
+    function renderAll() {
+      renderProfile();
+      renderDirections();
+      renderMissions();
+      renderQuests();
+      renderMemory();
+      renderStats();
+    }
+
+    function renderProfile() {
+      const p = state.player;
+      document.getElementById('player-avatar').textContent = p.name.charAt(0).toUpperCase();
+      document.getElementById('player-name').textContent = p.name;
+      document.getElementById('player-rank').textContent = getRank(p.level) + ' · Lv.' + p.level;
+      
+      const needed = xpForLevel(p.level);
+      const pct = Math.min(100, (p.xp / needed) * 100);
+      document.getElementById('xp-current').textContent = p.xp;
+      document.getElementById('xp-needed').textContent = `/ ${needed} XP`;
+      document.getElementById('xp-bar-fill').style.width = pct + '%';
+
+      // Обновляем мотивационный текст + напоминания
+      updateMotivation();
+    }
+
+    function updateMotivation() {
+      const el = document.getElementById('motivation-text');
+      if (!el) return;
+
+      // Считаем прогресс по направлениям
+      const lowDirections = [];
+      state.directions.forEach(d => {
+        const missions = state.missions.filter(m => m.directionId === d.id && m.status === 'active');
+        let progress = 0;
+        if (missions.length) {
+          progress = missions.reduce((sum, m) => sum + calcMissionProgress(m), 0) / missions.length;
+        }
+        if (progress < 30 && missions.length > 0) {
+          lowDirections.push(d.name);
+        }
+      });
+
+      const doneToday = state.quests.filter(q => {
+        if (q.status !== 'done' || !q.completedAt) return false;
+        const d = new Date(q.completedAt);
+        const now = new Date();
+        return d.toDateString() === now.toDateString();
+      }).length;
+
+      const totalEarned = state.player.totalEarned || 0;
+      let text = '';
+
+      if (lowDirections.length > 0) {
+        text = `⚠️ Проседает: <b>${lowDirections.join(', ')}</b>. Не пропускай эти направления!`;
+      } else if (doneToday === 0) {
+        text = `Сегодня пока 0 выполненных квестов. Сделай хотя бы одно действие — и день уже не нулевой.`;
+      } else if (totalEarned > 0) {
+        text = `Общий итог заработанного: <b>${totalEarned.toLocaleString('ru-RU')} ₽</b>. Ты на правильном пути!`;
+      } else {
+        text = `Ты на правильном пути. Продолжай!`;
+      }
+
+      el.innerHTML = text;
+    }
+
+    function renderDirections() {
+      const container = document.getElementById('directions-progress');
+      if (!state.directions.length) {
+        container.innerHTML = '<div class="empty-state">Добавь направления</div>';
+        return;
+      }
+
+      // Calculate progress per direction from missions
+      const dirProgress = {};
+      state.directions.forEach(d => {
+        const missions = state.missions.filter(m => m.directionId === d.id && m.status === 'active');
+        if (missions.length === 0) {
+          dirProgress[d.id] = 0;
+        } else {
+          const avg = missions.reduce((sum, m) => sum + calcMissionProgress(m), 0) / missions.length;
+          dirProgress[d.id] = Math.round(avg);
+        }
+      });
+
+      container.innerHTML = state.directions.map(d => `
+        <div class="progress-row">
+          <div class="progress-label">
+            <span>${d.icon}</span>
+            <span>${d.name}</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-bar-fill" style="width:${dirProgress[d.id] || 0}%; background:${d.color}"></div>
+          </div>
+          <div class="progress-percent" style="color:${d.color}">${dirProgress[d.id] || 0}%</div>
+        </div>
+      `).join('');
+    }
+
+    function calcMissionProgress(m) {
+      if (m.targetValue && m.currentValue !== undefined) {
+        return Math.min(100, Math.round((m.currentValue / m.targetValue) * 100));
+      }
+      // Fallback: by completed stages (not implemented yet fully)
+      return m.progress || 0;
+    }
+
+    function renderMissions() {
+      const container = document.getElementById('missions-list');
+      const active = state.missions.filter(m => m.status === 'active');
+
+      if (!active.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:32px">🎯</div>
+            <p>Пока нет активных миссий.<br>Создай первую большую цель!</p>
+            <button class="btn btn-primary" style="margin-top:16px; width:auto;" onclick="openModal('mission')">Создать миссию</button>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = active.map(m => {
+        const dir = state.directions.find(d => d.id === m.directionId);
+        const progress = calcMissionProgress(m);
+        return `
+          <div class="mission-card" onclick="openMissionDetail('${m.id}')">
+            <div class="mission-header">
+              <div>
+                <div class="mission-title">${m.title}</div>
+                <div class="mission-direction">${dir ? dir.icon + ' ' + dir.name : ''}</div>
+              </div>
+              <div style="font-size:20px">🎯</div>
+            </div>
+            <div class="mission-progress-big">${progress}%</div>
+            <div class="progress-bar" style="height:8px; margin-bottom:8px;">
+              <div class="progress-bar-fill" style="width:${progress}%; background:linear-gradient(90deg, var(--gold-dim), var(--gold))"></div>
+            </div>
+            <div style="font-size:13px; color:var(--text-muted); display:flex; justify-content:space-between;">
+              <span>${m.currentValue || 0} / ${m.targetValue || '—'} ${m.unit || ''}</span>
+              <span>${m.deadline ? 'до ' + formatDate(m.deadline) : ''}</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderQuests(filter = 'active') {
+      const container = document.getElementById('quests-list');
+      let list = state.quests;
+
+      if (filter === 'active') list = list.filter(q => q.status !== 'done');
+      if (filter === 'done') list = list.filter(q => q.status === 'done');
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:32px">⚔️</div>
+            <p>${filter === 'active' ? 'Нет активных квестов.<br>Добавь первое задание!' : 'Пока нет выполненных квестов'}</p>
+          </div>`;
+        return;
+      }
+
+      // Sort: active first, then by date
+      list.sort((a, b) => {
+        if (a.status === 'done' && b.status !== 'done') return 1;
+        if (a.status !== 'done' && b.status === 'done') return -1;
+        return new Date(b.createdAt) - new Date(a.createdAt);
+      });
+
+      container.innerHTML = list.map(q => {
+        const dir = state.directions.find(d => d.id === q.directionId);
+        const isDone = q.status === 'done';
+        return `
+          <div class="quest-item ${isDone ? 'completed' : ''}">
+            <div class="quest-check ${isDone ? 'done' : ''}" onclick="toggleQuest('${q.id}')"></div>
+            <div class="quest-content">
+              <div class="quest-title">${q.title}</div>
+              <div class="quest-meta">
+                ${dir ? `<span>${dir.icon} ${dir.name}</span>` : ''}
+                <span class="quest-xp">+${q.xp} XP</span>
+                ${q.type === 'daily' ? '<span>📅 Ежедневный</span>' : ''}
+                ${q.type === 'weekly' ? '<span>📆 Еженедельный</span>' : ''}
+              </div>
+              ${q.result ? `<div class="result-badge">💰 ${q.result}</div>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderMemory(filter = 'all') {
+      const container = document.getElementById('memory-list');
+      let list = [...state.memories].reverse();
+
+      if (filter !== 'all') {
+        list = list.filter(m => m.type === filter);
+      }
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:32px">📝</div>
+            <p>Архив пока пуст.<br>Записывай наблюдения, благодарности и результаты!</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(m => `
+        <div class="memory-item">
+          <div class="memory-header">
+            <strong style="font-size:14px">${m.type === 'gratitude' ? '🙏 Благодарность' : m.type === 'result' ? '💰 Результат' : '💡 Наблюдение'}</strong>
+            <span class="memory-date">${formatDate(m.createdAt)}</span>
+          </div>
+          <div style="font-size:14px; line-height:1.5; white-space:pre-wrap;">${escapeHtml(m.text)}</div>
+          ${m.amount ? `<div class="result-badge" style="margin-top:8px;">+${m.amount} ₽</div>` : ''}
+          <div class="memory-tags">
+            ${(m.tags || []).map(t => `<span class="tag ${m.type === 'gratitude' ? 'gratitude' : ''}">${t}</span>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderStats() {
+      document.getElementById('stat-level').textContent = state.player.level;
+      document.getElementById('stat-xp').textContent = state.player.totalXp;
+      document.getElementById('stat-quests').textContent = state.quests.filter(q => q.status === 'done').length;
+      document.getElementById('stat-memories').textContent = state.memories.length;
+
+      // Directions in stats
+      const dirContainer = document.getElementById('stats-directions');
+      dirContainer.innerHTML = state.directions.map(d => {
+        const missions = state.missions.filter(m => m.directionId === d.id);
+        const progress = missions.length
+          ? Math.round(missions.reduce((s, m) => s + calcMissionProgress(m), 0) / missions.length)
+          : 0;
+        return `
+          <div class="progress-row">
+            <div class="progress-label"><span>${d.icon}</span> ${d.name}</div>
+            <div class="progress-bar">
+              <div class="progress-bar-fill" style="width:${progress}%; background:${d.color}"></div>
+            </div>
+            <div class="progress-percent">${progress}%</div>
+          </div>`;
+      }).join('');
+
+      // Achievements
+      const achContainer = document.getElementById('achievements-list');
+      const allAchievements = [
+        { id: 'first_quest', title: 'Первые шаги', desc: 'Выполни 1 квест', icon: '✅' },
+        { id: 'quests_10', title: 'Активный', desc: 'Выполни 10 квестов', icon: '⭐' },
+        { id: 'first_mission', title: 'Цель поставлена', desc: 'Создай первую миссию', icon: '🎯' },
+        { id: 'memory_5', title: 'Наблюдатель', desc: '5 записей в архиве', icon: '📝' },
+        { id: 'gratitude_3', title: 'Благодарный', desc: '3 благодарности', icon: '🙏' },
+        { id: 'level_5', title: 'Растущий', desc: 'Достигни 5 уровня', icon: '📈' },
+        { id: 'result_money', title: 'Первые деньги', desc: 'Запиши денежный результат', icon: '💰' }
+      ];
+
+      achContainer.innerHTML = allAchievements.map(a => {
+        const unlocked = state.achievements.includes(a.id);
+        return `
+          <div style="display:flex; align-items:center; gap:12px; padding:10px 0; opacity:${unlocked ? 1 : 0.4}; border-bottom:1px solid var(--border);">
+            <div style="font-size:24px">${a.icon}</div>
+            <div>
+              <div style="font-weight:600; font-size:14px">${a.title}</div>
+              <div style="font-size:12px; color:var(--text-muted)">${a.desc}</div>
+            </div>
+            ${unlocked ? '<div style="margin-left:auto; color:var(--green)">✓</div>' : ''}
+          </div>`;
+      }).join('');
+    }
+
+    // ==================== ACTIONS ====================
+    function toggleQuest(id) {
+      const quest = state.quests.find(q => q.id === id);
+      if (!quest) return;
+
+      if (quest.status === 'done') {
+        // Uncomplete
+        quest.status = 'active';
+        // Optionally remove XP (we don't remove for now)
+      } else {
+        quest.status = 'done';
+        quest.completedAt = new Date().toISOString();
+        addXp(quest.xp, quest.directionId);
+        showToast(`+${quest.xp} XP 🎉`);
+        checkAchievements();
+      }
+      save();
+      renderQuests(currentQuestFilter);
+      renderAll();
+    }
+
+    function checkAchievements() {
+      const doneQuests = state.quests.filter(q => q.status === 'done').length;
+      if (doneQuests >= 1) unlockAchievement('first_quest');
+      if (doneQuests >= 10) unlockAchievement('quests_10');
+      if (state.missions.length >= 1) unlockAchievement('first_mission');
+      if (state.memories.length >= 5) unlockAchievement('memory_5');
+      if (state.memories.filter(m => m.type === 'gratitude').length >= 3) unlockAchievement('gratitude_3');
+      if (state.player.level >= 5) unlockAchievement('level_5');
+      if (state.memories.some(m => m.type === 'result' && m.amount)) unlockAchievement('result_money');
+    }
+
+    function unlockAchievement(id) {
+      if (!state.achievements.includes(id)) {
+        state.achievements.push(id);
+        showToast('🏆 Достижение разблокировано!');
+        save();
+      }
+    }
+
+    // ==================== MODALS ====================
+    function openModal(type, data = null) {
+      const overlay = document.getElementById('modal-overlay');
+      const content = document.getElementById('modal-content');
+      let html = '';
+
+      if (type === 'mission') {
+        html = `
+          <div class="modal-header">
+            <div class="modal-title">Новая главная миссия</div>
+            <button class="modal-close" onclick="closeModal()">×</button>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Название миссии</label>
+            <input class="form-input" id="m-title" placeholder="Например: Заработать 1 000 000 ₽" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Жизненное направление</label>
+            <select class="form-select" id="m-direction">
+              ${state.directions.map(d => `<option value="${d.id}">${d.icon} ${d.name}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Текущее значение</label>
+            <input class="form-input" id="m-current" type="number" placeholder="0" value="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Целевое значение</label>
+            <input class="form-input" id="m-target" type="number" placeholder="1000000" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Единица измерения</label>
+            <input class="form-input" id="m-unit" placeholder="₽ / подписчиков / слушателей" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Дедлайн (необязательно)</label>
+            <input class="form-input" id="m-deadline" type="date" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Описание</label>
+            <textarea class="form-textarea" id="m-desc" placeholder="Зачем тебе эта цель?"></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="saveMission()">Создать миссию</button>
+        `;
+      }
+
+      if (type === 'quest') {
+        html = `
+          <div class="modal-header">
+            <div class="modal-title">Новый квест</div>
+            <button class="modal-close" onclick="closeModal()">×</button>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Название квеста</label>
+            <input class="form-input" id="q-title" placeholder="Конкретное действие..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Направление</label>
+            <select class="form-select" id="q-direction">
+              ${state.directions.map(d => `<option value="${d.id}">${d.icon} ${d.name}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Тип</label>
+            <select class="form-select" id="q-type">
+              <option value="regular">Обычный</option>
+              <option value="daily">Ежедневный</option>
+              <option value="weekly">Еженедельный</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Сложность / XP</label>
+            <select class="form-select" id="q-xp">
+              <option value="10">Лёгкий — 10 XP</option>
+              <option value="20" selected>Средний — 20 XP</option>
+              <option value="40">Сложный — 40 XP</option>
+              <option value="60">Большой — 60 XP</option>
+              <option value="100">Босс — 100 XP</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Результат действия (опционально)</label>
+            <input class="form-input" id="q-result" placeholder="Например: +10 000 ₽ за бота" />
+          </div>
+          <button class="btn btn-primary" onclick="saveQuest()">Создать квест</button>
+        `;
+      }
+
+      if (type === 'memory') {
+        html = `
+          <div class="modal-header">
+            <div class="modal-title">Новая запись</div>
+            <button class="modal-close" onclick="closeModal()">×</button>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Тип записи</label>
+            <select class="form-select" id="mem-type" onchange="toggleResultField()">
+              <option value="observation">💡 Наблюдение / мысль</option>
+              <option value="gratitude">🙏 Благодарность</option>
+              <option value="result">💰 Реальный результат</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Текст</label>
+            <textarea class="form-textarea" id="mem-text" placeholder="Что интересного сегодня произошло / за что благодарен / какой результат получил..."></textarea>
+          </div>
+          <div class="form-group" id="result-amount-group" style="display:none;">
+            <label class="form-label">Сумма (₽)</label>
+            <input class="form-input" id="mem-amount" type="number" placeholder="10000" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Теги (через запятую)</label>
+            <input class="form-input" id="mem-tags" placeholder="работа, идея, музыка..." />
+          </div>
+          <button class="btn btn-primary" onclick="saveMemory()">Сохранить</button>
+        `;
+      }
+
+      if (type === 'update-mission' && data) {
+        const m = state.missions.find(x => x.id === data);
+        if (!m) return;
+        html = `
+          <div class="modal-header">
+            <div class="modal-title">Обновить прогресс</div>
+            <button class="modal-close" onclick="closeModal()">×</button>
+          </div>
+          <div class="form-group">
+            <label class="form-label">${m.title}</label>
+            <div style="font-size:13px; color:var(--text-muted); margin-bottom:8px;">Текущее: ${m.currentValue || 0} ${m.unit || ''}</div>
+            <input class="form-input" id="upd-current" type="number" value="${m.currentValue || 0}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Добавить результат (например доход)</label>
+            <input class="form-input" id="upd-add" type="number" placeholder="Сколько прибавилось?" />
+          </div>
+          <button class="btn btn-primary" onclick="updateMissionProgress('${m.id}')">Обновить</button>
+        `;
+      }
+
+      content.innerHTML = html;
+      overlay.classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.remove('active');
+    }
+
+    function toggleResultField() {
+      const type = document.getElementById('mem-type').value;
+      document.getElementById('result-amount-group').style.display = type === 'result' ? 'block' : 'none';
+    }
+
+    function saveMission() {
+      const title = document.getElementById('m-title').value.trim();
+      if (!title) return showToast('Введи название миссии');
+
+      const mission = {
+        id: 'm_' + Date.now(),
+        title,
+        directionId: document.getElementById('m-direction').value,
+        currentValue: Number(document.getElementById('m-current').value) || 0,
+        targetValue: Number(document.getElementById('m-target').value) || 100,
+        unit: document.getElementById('m-unit').value.trim() || '',
+        deadline: document.getElementById('m-deadline').value || null,
+        description: document.getElementById('m-desc').value.trim(),
+        status: 'active',
+        progress: 0,
+        createdAt: new Date().toISOString()
+      };
+
+      state.missions.push(mission);
+      checkAchievements();
+      save();
+      closeModal();
+      renderAll();
+      showToast('Миссия создана! 🎯');
+    }
+
+    function saveQuest() {
+      const title = document.getElementById('q-title').value.trim();
+      if (!title) return showToast('Введи название квеста');
+
+      const quest = {
+        id: 'q_' + Date.now(),
+        title,
+        directionId: document.getElementById('q-direction').value,
+        type: document.getElementById('q-type').value,
+        xp: Number(document.getElementById('q-xp').value),
+        result: document.getElementById('q-result').value.trim() || null,
+        status: 'active',
+        createdAt: new Date().toISOString()
+      };
+
+      state.quests.push(quest);
+      save();
+      closeModal();
+      renderAll();
+      showToast('Квест добавлен! ⚔️');
+    }
+
+    function saveMemory() {
+      const text = document.getElementById('mem-text').value.trim();
+      if (!text) return showToast('Напиши что-нибудь');
+
+      const type = document.getElementById('mem-type').value;
+      const tags = document.getElementById('mem-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+      const amount = type === 'result' ? Number(document.getElementById('mem-amount').value) || null : null;
+
+      const memory = {
+        id: 'mem_' + Date.now(),
+        type,
+        text,
+        tags,
+        amount,
+        createdAt: new Date().toISOString()
+      };
+
+      state.memories.push(memory);
+
+      // If it's a money result — добавляем в общий итог
+      if (type === 'result' && amount) {
+        state.player.totalEarned = (state.player.totalEarned || 0) + amount;
+        addXp(15);
+        showToast(`+${amount.toLocaleString('ru-RU')} ₽ в общий итог! +15 XP`);
+      } else if (type === 'gratitude') {
+        addXp(5);
+        showToast('Благодарность сохранена 🙏 +5 XP');
+      } else {
+        addXp(5);
+        showToast('Наблюдение сохранено 💡 +5 XP');
+      }
+
+      checkAchievements();
+      save();
+      closeModal();
+      renderAll();
+    }
+
+    function updateMissionProgress(id) {
+      const m = state.missions.find(x => x.id === id);
+      if (!m) return;
+
+      const newVal = Number(document.getElementById('upd-current').value);
+      const add = Number(document.getElementById('upd-add').value) || 0;
+
+      m.currentValue = newVal + add;
+      save();
+      closeModal();
+      renderAll();
+      showToast('Прогресс обновлён!');
+    }
+
+    function openMissionDetail(id) {
+      openModal('update-mission', id);
+    }
+
+    // ==================== UI HELPERS ====================
+    let currentQuestFilter = 'active';
+    let currentMemoryFilter = 'all';
+
+    function switchScreen(name) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.querySelector(`.nav-item[data-screen="${name}"]`).classList.add('active');
+    }
+
+    function filterQuests(type) {
+      currentQuestFilter = type;
+      document.querySelectorAll('#screen-quests .tab').forEach(t => t.classList.remove('active'));
+      document.querySelector(`#screen-quests .tab[data-tab="${type}"]`).classList.add('active');
+      renderQuests(type);
+    }
+
+    function filterMemory(type) {
+      currentMemoryFilter = type;
+      document.querySelectorAll('#screen-memory .tab').forEach(t => t.classList.remove('active'));
+      document.querySelector(`#screen-memory .tab[data-mem="${type}"]`).classList.add('active');
+      renderMemory(type);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function showLevelUp(level) {
+      document.getElementById('level-up-text').textContent = `Теперь ты ${getRank(level)} · Lv.${level}`;
+      document.getElementById('level-up').classList.add('active');
+    }
+
+    function closeLevelUp() {
+      document.getElementById('level-up').classList.remove('active');
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ==================== INIT ====================
+    function init() {
+      load();
+
+      // First run — ask for name
+      if (!localStorage.getItem(STORAGE_KEY) || state.player.name === 'Игрок') {
+        const name = prompt('Как тебя зовут, игрок?', 'Игрок');
+        if (name && name.trim()) {
+          state.player.name = name.trim();
+          save();
+        }
+      }
+
+      renderAll();
+    }
+
+    // Close modal on overlay click
+    document.getElementById('modal-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-overlay') closeModal();
+    });
+
+    init();
+  </script>
+</body>
+</html>
