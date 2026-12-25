@@ -3,15 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LIFE GAME — Твоя жизнь как игра</title>
+  <title>LIFE GAME</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #0b0a1a;
       --bg-card: #15132b;
-      --bg-card-hover: #1c1a36;
+      --bg-elevated: #1c1a36;
       --border: #2a2748;
       --purple: #7c5cff;
       --purple-light: #9b7fff;
@@ -19,768 +18,368 @@
       --gold-dim: #c9a227;
       --green: #34d399;
       --red: #f87171;
+      --blue: #60a5fa;
       --text: #f1f0ff;
       --text-muted: #9b97b8;
       --text-dim: #6b6790;
     }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
-
-    /* ===== LAYOUT ===== */
     .app {
       max-width: 480px;
       margin: 0 auto;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      position: relative;
       background: linear-gradient(180deg, #0f0d22 0%, #0b0a1a 100%);
     }
+    .screen { display: none; flex: 1; padding: 16px 16px 100px; overflow-y: auto; }
+    .screen.active { display: block; }
 
-    .screen {
-      display: none;
-      flex: 1;
-      padding: 20px 16px 100px;
-      overflow-y: auto;
-      animation: fadeIn 0.25s ease;
-    }
-
-    .screen.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ===== BOTTOM NAV ===== */
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 480px;
-      background: rgba(15, 13, 34, 0.95);
-      backdrop-filter: blur(20px);
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px;
+      background: rgba(15,13,34,0.96); backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 10px 0 24px;
-      z-index: 100;
+      display: flex; justify-content: space-around;
+      padding: 8px 0 22px; z-index: 100;
     }
-
     .nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      background: none;
-      border: none;
-      color: var(--text-dim);
-      font-size: 11px;
-      font-weight: 500;
-      cursor: pointer;
-      padding: 6px 12px;
-      transition: color 0.2s;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      background: none; border: none; color: var(--text-dim);
+      font-size: 11px; font-weight: 500; cursor: pointer; padding: 6px 10px;
     }
+    .nav-item.active { color: var(--purple-light); }
+    .nav-item svg { width: 22px; height: 22px; }
 
-    .nav-item.active {
-      color: var(--purple-light);
-    }
-
-    .nav-item svg {
-      width: 22px;
-      height: 22px;
-    }
-
-    /* ===== CARDS ===== */
     .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 12px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
     }
-
-    .card-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    /* ===== PROFILE HEADER ===== */
-    .profile-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-
-    .avatar {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--purple), #4f46e5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      font-weight: 700;
-      border: 2px solid var(--gold);
-    }
-
-    .profile-info h1 {
-      font-size: 18px;
-      font-weight: 700;
-    }
-
-    .profile-info .rank {
-      font-size: 13px;
-      color: var(--gold);
-      font-weight: 500;
-    }
-
-    .xp-bar-container {
-      margin-top: 6px;
-    }
-
-    .xp-bar {
-      height: 8px;
-      background: #2a2748;
-      border-radius: 4px;
-      overflow: hidden;
-      margin-top: 4px;
-    }
-
-    .xp-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--gold-dim), var(--gold));
-      border-radius: 4px;
-      transition: width 0.5s ease;
-    }
-
-    .xp-text {
-      font-size: 12px;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-    }
-
-    /* ===== PROGRESS RINGS & BARS ===== */
-    .progress-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .progress-label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-    }
-
-    .progress-bar {
-      height: 6px;
-      background: #2a2748;
-      border-radius: 3px;
-      flex: 1;
-      margin: 0 12px;
-      overflow: hidden;
-    }
-
-    .progress-bar-fill {
-      height: 100%;
-      border-radius: 3px;
-      transition: width 0.4s ease;
-    }
-
-    .progress-percent {
-      font-size: 13px;
-      font-weight: 600;
-      min-width: 36px;
-      text-align: right;
-    }
-
-    /* ===== BUTTONS ===== */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 12px 20px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 600;
-      border: none;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--purple), #6d4aff);
-      color: white;
-      width: 100%;
-    }
-
-    .btn-primary:hover {
-      filter: brightness(1.1);
-    }
-
-    .btn-gold {
-      background: linear-gradient(135deg, var(--gold-dim), var(--gold));
-      color: #1a1500;
-      width: 100%;
-    }
-
-    .btn-outline {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    .btn-sm {
-      padding: 8px 14px;
-      font-size: 13px;
-      border-radius: 10px;
-    }
-
-    .btn-icon {
-      width: 36px;
-      height: 36px;
-      padding: 0;
-      border-radius: 10px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    /* ===== QUESTS ===== */
-    .quest-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 14px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      margin-bottom: 10px;
-      transition: background 0.2s;
-    }
-
-    .quest-item:hover {
-      background: var(--bg-card-hover);
-    }
-
-    .quest-check {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid var(--border);
-      flex-shrink: 0;
-      margin-top: 2px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s;
-    }
-
-    .quest-check.done {
-      background: var(--green);
-      border-color: var(--green);
-    }
-
-    .quest-check.done::after {
-      content: '✓';
-      color: #0b0a1a;
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    .quest-content {
-      flex: 1;
-    }
-
-    .quest-title {
-      font-size: 15px;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-
-    .quest-meta {
-      font-size: 12px;
-      color: var(--text-muted);
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .quest-xp {
-      color: var(--gold);
-      font-weight: 600;
-    }
-
-    .quest-item.completed .quest-title {
-      text-decoration: line-through;
-      color: var(--text-dim);
-    }
-
-    /* ===== MISSION CARD ===== */
-    .mission-card {
-      background: linear-gradient(145deg, #1a1735, #15132b);
-      border: 1px solid #3b3566;
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 14px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .mission-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--gold), var(--purple));
-    }
-
-    .mission-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 12px;
-    }
-
-    .mission-title {
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .mission-direction {
-      font-size: 12px;
-      color: var(--purple-light);
-      margin-top: 2px;
-    }
-
-    .mission-progress-big {
-      font-size: 28px;
-      font-weight: 800;
-      color: var(--gold);
-      margin: 8px 0;
-    }
-
-    /* ===== MEMORY ===== */
-    .memory-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 10px;
-    }
-
-    .memory-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .memory-date {
-      font-size: 12px;
-      color: var(--text-dim);
-    }
-
-    .memory-tags {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
-
-    .tag {
-      font-size: 11px;
-      padding: 3px 10px;
-      border-radius: 20px;
-      background: rgba(124, 92, 255, 0.15);
-      color: var(--purple-light);
-      font-weight: 500;
-    }
-
-    .tag.gratitude {
-      background: rgba(245, 197, 66, 0.15);
-      color: var(--gold);
-    }
-
-    /* ===== MODAL ===== */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.7);
-      backdrop-filter: blur(6px);
-      z-index: 200;
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .modal-overlay.active {
-      display: flex;
-    }
-
-    .modal {
-      background: #15132b;
-      border-radius: 24px 24px 0 0;
-      width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 24px 20px 40px;
-      animation: slideUp 0.3s ease;
-    }
-
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-
-    .modal-title {
-      font-size: 18px;
-      font-weight: 700;
-    }
-
-    .modal-close {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 24px;
-      cursor: pointer;
-    }
-
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .form-input, .form-select, .form-textarea {
-      width: 100%;
-      background: #0f0d22;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      color: var(--text);
-      font-size: 15px;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .form-input:focus, .form-select:focus, .form-textarea:focus {
-      border-color: var(--purple);
-    }
-
-    .form-textarea {
-      min-height: 100px;
-      resize: vertical;
-    }
-
-    /* ===== SECTION HEADER ===== */
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
     .section-title {
-      font-size: 18px;
-      font-weight: 700;
+      font-size: 15px; font-weight: 700; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 11px 16px; border-radius: 11px; font-size: 14px; font-weight: 600;
+      border: none; cursor: pointer; font-family: inherit;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--purple), #6d4aff); color: white; width: 100%; }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-dim), var(--gold)); color: #1a1500; width: 100%; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+    .btn-icon {
+      width: 34px; height: 34px; padding: 0; border-radius: 9px;
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      color: var(--text); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 18px;
+    }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+    .btn-voice {
+      background: rgba(124,92,255,0.15); border: 1px solid rgba(124,92,255,0.4);
+      color: var(--purple-light); width: 100%; margin-bottom: 12px;
+    }
+    .btn-voice.listening {
+      background: rgba(248,113,113,0.2); border-color: var(--red); color: var(--red);
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
     }
 
-    /* ===== EMPTY STATE ===== */
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--text-muted);
+    .profile-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .avatar-wrap { position: relative; flex-shrink: 0; }
+    .avatar {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), #4f46e5);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 700; border: 2px solid var(--gold);
+      overflow: hidden; cursor: pointer;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-edit {
+      position: absolute; bottom: -2px; right: -2px;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--purple); border: 2px solid var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; cursor: pointer;
+    }
+    .profile-info h1 { font-size: 17px; font-weight: 700; }
+    .profile-info .rank {
+      font-size: 12px; color: var(--gold); font-weight: 500; cursor: pointer;
+    }
+    .xp-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+    .xp-bar { height: 6px; background: #2a2748; border-radius: 3px; overflow: hidden; margin-top: 3px; }
+    .xp-bar-fill {
+      height: 100%; background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+      border-radius: 3px; transition: width 0.4s ease;
     }
 
-    .empty-state p {
-      margin-top: 8px;
-      font-size: 14px;
-    }
-
-    /* ===== STATS ===== */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .stat-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      text-align: center;
-    }
-
-    .stat-value {
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--gold);
-    }
-
-    .stat-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    /* ===== RESULT BADGE ===== */
-    .result-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: rgba(52, 211, 153, 0.15);
-      color: var(--green);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 8px;
-      margin-top: 6px;
-    }
-
-    /* ===== TOAST ===== */
-    .toast {
-      position: fixed;
-      top: 20px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-100px);
-      background: #1c1a36;
-      border: 1px solid var(--gold);
-      color: var(--text);
-      padding: 12px 20px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 600;
-      z-index: 300;
-      transition: transform 0.3s ease;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
-    }
-
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* ===== TABS ===== */
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-
-    .tab {
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 600;
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .tab.active {
-      background: var(--purple);
-      border-color: var(--purple);
-      color: white;
-    }
-
-    /* ===== MOTIVATION ===== */
     .motivation {
-      background: linear-gradient(135deg, rgba(124,92,255,0.15), rgba(245,197,66,0.1));
-      border: 1px solid rgba(124,92,255,0.3);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 18px;
-      font-size: 14px;
-      line-height: 1.5;
+      background: rgba(124,92,255,0.12); border: 1px solid rgba(124,92,255,0.25);
+      border-radius: 12px; padding: 11px 13px; margin-bottom: 14px;
+      font-size: 13px; line-height: 1.45; color: var(--text-muted);
+    }
+    .motivation b { color: var(--text); }
+    .motivation.warn {
+      background: rgba(248,113,113,0.1); border-color: rgba(248,113,113,0.3);
     }
 
-    /* ===== LEVEL UP ===== */
+    .dir-row {
+      display: grid; grid-template-columns: 110px 1fr 40px;
+      align-items: center; gap: 8px; margin-bottom: 9px;
+    }
+    .dir-label {
+      font-size: 13px; display: flex; align-items: center; gap: 6px;
+      white-space: nowrap; overflow: hidden;
+    }
+    .dir-bar { height: 6px; background: #2a2748; border-radius: 3px; overflow: hidden; }
+    .dir-bar-fill { height: 100%; border-radius: 3px; transition: width 0.4s; }
+    .dir-pct { font-size: 12px; font-weight: 600; text-align: right; }
+
+    .mission-compact {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer;
+    }
+    .mission-compact:hover { background: var(--bg-elevated); }
+    .mission-compact-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .mission-compact-title {
+      font-size: 14px; font-weight: 600; flex: 1;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .mission-compact-pct { font-size: 15px; font-weight: 700; color: var(--gold); flex-shrink: 0; }
+    .mission-compact-meta { font-size: 11px; color: var(--text-dim); margin-top: 3px; }
+    .mission-detail {
+      display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .mission-compact.open .mission-detail { display: block; }
+
+    .date-header {
+      font-size: 13px; font-weight: 600; color: var(--text-muted);
+      margin: 14px 0 8px; display: flex; align-items: center; gap: 8px;
+    }
+    .date-header::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .quest-item {
+      display: flex; align-items: flex-start; gap: 11px;
+      padding: 12px; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; margin-bottom: 8px;
+    }
+    .quest-item.done { opacity: 0.55; }
+    .quest-check {
+      width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border);
+      flex-shrink: 0; margin-top: 1px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .quest-check.done { background: var(--green); border-color: var(--green); }
+    .quest-check.done::after { content: '✓'; color: #0b0a1a; font-weight: 700; font-size: 12px; }
+    .quest-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+    .quest-item.done .quest-title { text-decoration: line-through; color: var(--text-dim); }
+    .quest-meta { font-size: 11px; color: var(--text-muted); display: flex; gap: 8px; flex-wrap: wrap; }
+    .quest-xp { color: var(--gold); font-weight: 600; }
+    .badge {
+      font-size: 10px; padding: 2px 7px; border-radius: 6px; font-weight: 600;
+    }
+    .badge-daily { background: rgba(124,92,255,0.15); color: var(--purple-light); }
+    .badge-tomorrow { background: rgba(96,165,250,0.15); color: var(--blue); }
+
+    .memory-item {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-bottom: 8px;
+    }
+    .memory-type { font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+    .memory-text { font-size: 13px; line-height: 1.45; white-space: pre-wrap; }
+    .memory-date { font-size: 11px; color: var(--text-dim); margin-top: 6px; }
+    .tag {
+      font-size: 10px; padding: 2px 8px; border-radius: 12px;
+      background: rgba(124,92,255,0.15); color: var(--purple-light);
+      font-weight: 500; margin-right: 4px;
+    }
+    .tag.gold { background: rgba(245,197,66,0.15); color: var(--gold); }
+
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
+    .tab {
+      padding: 7px 13px; border-radius: 18px; font-size: 12px; font-weight: 600;
+      background: transparent; border: 1px solid var(--border);
+      color: var(--text-muted); cursor: pointer; white-space: nowrap;
+    }
+    .tab.active { background: var(--purple); border-color: var(--purple); color: white; }
+
+    .stats-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; text-align: center;
+    }
+    .stat-value { font-size: 22px; font-weight: 800; color: var(--gold); }
+    .stat-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(5px); z-index: 200;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: #15132b; border-radius: 20px 20px 0 0;
+      width: 100%; max-width: 480px; max-height: 88vh;
+      overflow-y: auto; padding: 20px 16px 36px;
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+    }
+    .modal-title { font-size: 17px; font-weight: 700; }
+    .modal-close { background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer; }
+    .form-group { margin-bottom: 13px; }
+    .form-label {
+      display: block; font-size: 12px; font-weight: 500;
+      color: var(--text-muted); margin-bottom: 5px;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; background: #0f0d22; border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 12px; color: var(--text);
+      font-size: 14px; font-family: inherit; outline: none;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--purple); }
+    .form-textarea { min-height: 90px; resize: vertical; }
+
+    .toast {
+      position: fixed; top: 16px; left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #1c1a36; border: 1px solid var(--gold);
+      color: var(--text); padding: 11px 18px; border-radius: 11px;
+      font-size: 13px; font-weight: 600; z-index: 300;
+      transition: transform 0.3s ease; max-width: 90%; text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
     .level-up-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.85);
-      z-index: 400;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+      z-index: 400; display: none; align-items: center; justify-content: center; flex-direction: column;
     }
+    .level-up-overlay.active { display: flex; }
+    .level-up-content { text-align: center; }
+    .level-up-crown { font-size: 56px; margin-bottom: 10px; }
+    .level-up-title { font-size: 26px; font-weight: 800; color: var(--gold); margin-bottom: 6px; }
+    .level-up-sub { color: var(--text-muted); margin-bottom: 20px; }
 
-    .level-up-overlay.active {
-      display: flex;
+    .empty { text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px; }
+    .empty .icon { font-size: 28px; margin-bottom: 8px; }
+
+    .photo-preview { width: 100%; max-height: 160px; object-fit: cover; border-radius: 10px; margin-top: 8px; }
+    .photo-thumbs { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .photo-thumbs img {
+      width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border);
     }
+    input[type="file"] { display: none; }
 
-    .level-up-content {
-      text-align: center;
-      animation: levelPop 0.5s ease;
+    /* Profile circle */
+    .profile-circle-wrap {
+      display: flex; justify-content: center; margin: 16px 0 20px;
     }
-
-    @keyframes levelPop {
-      0% { transform: scale(0.5); opacity: 0; }
-      60% { transform: scale(1.1); }
-      100% { transform: scale(1); opacity: 1; }
+    .profile-circle {
+      width: 200px; height: 200px; position: relative;
     }
-
-    .level-up-crown {
-      font-size: 64px;
-      margin-bottom: 12px;
+    .profile-circle svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .profile-circle-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; pointer-events: none;
     }
-
-    .level-up-title {
-      font-size: 28px;
-      font-weight: 800;
-      color: var(--gold);
-      margin-bottom: 8px;
+    .profile-circle-center .lvl {
+      font-size: 28px; font-weight: 800; color: var(--gold);
     }
-
-    .level-up-subtitle {
-      color: var(--text-muted);
-      margin-bottom: 24px;
+    .profile-circle-center .sub {
+      font-size: 11px; color: var(--text-muted);
+    }
+    .legend-item {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; margin-bottom: 8px;
+    }
+    .legend-dot {
+      width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- ===== HOME SCREEN ===== -->
+    <!-- HOME -->
     <div id="screen-home" class="screen active">
-      <div class="profile-header">
-        <div class="avatar" id="player-avatar">L</div>
-        <div class="profile-info">
-          <h1 id="player-name">Игрок</h1>
-          <div class="rank" id="player-rank">Новичок</div>
-          <div class="xp-bar-container">
-            <div class="xp-text">
-              <span id="xp-current">0</span>
-              <span id="xp-needed">/ 100 XP</span>
-            </div>
-            <div class="xp-bar">
-              <div class="xp-bar-fill" id="xp-bar-fill" style="width: 0%"></div>
-            </div>
+      <div class="profile-row">
+        <div class="avatar-wrap">
+          <div class="avatar" id="player-avatar" onclick="openProfile()">L</div>
+          <div class="avatar-edit" onclick="document.getElementById('avatar-input').click()">✎</div>
+          <input type="file" id="avatar-input" accept="image/*" onchange="setAvatar(event)">
+        </div>
+        <div class="profile-info" style="flex:1">
+          <h1 id="player-name" onclick="editName()" style="cursor:pointer">Игрок</h1>
+          <div class="rank" id="player-rank" onclick="openProfile()">Новичок · Lv.1</div>
+          <div class="xp-row">
+            <span id="xp-current">0</span>
+            <span id="xp-needed">/ 100 XP</span>
+          </div>
+          <div class="xp-bar">
+            <div class="xp-bar-fill" id="xp-bar-fill" style="width:0%"></div>
           </div>
         </div>
       </div>
 
       <div class="motivation" id="motivation-text">
-        Ты на правильном пути. Продолжай!
-      </div>
-
-      <div class="section-header">
-        <div class="section-title">Твой прогресс</div>
+        Запиши благодарность или мысль — получи XP.
       </div>
 
       <div class="card">
-        <div id="directions-progress">
-          <!-- filled by JS -->
-        </div>
+        <div class="section-title">Направления</div>
+        <div id="directions-progress"></div>
       </div>
 
-      <div class="section-header">
-        <div class="section-title">Активные миссии</div>
-        <button class="btn-icon" onclick="openModal('mission')" title="Новая миссия">+</button>
+      <div class="section-title">
+        Активные миссии
+        <button class="btn-icon" onclick="openModal('mission')">+</button>
       </div>
-      <div id="missions-list">
-        <!-- filled by JS -->
-      </div>
+      <div id="missions-list"></div>
     </div>
 
-    <!-- ===== QUESTS SCREEN ===== -->
+    <!-- QUESTS -->
     <div id="screen-quests" class="screen">
-      <div class="section-header">
-        <div class="section-title">Квесты</div>
-        <button class="btn-icon" onclick="openModal('quest')" title="Новый квест">+</button>
+      <div class="section-title">
+        Квесты
+        <button class="btn-icon" onclick="openModal('quest')">+</button>
       </div>
-
       <div class="tabs">
-        <button class="tab active" data-tab="active" onclick="filterQuests('active')">Активные</button>
-        <button class="tab" data-tab="done" onclick="filterQuests('done')">Выполненные</button>
+        <button class="tab active" data-qtab="today" onclick="filterQuests('today')">Сегодня</button>
+        <button class="tab" data-qtab="tomorrow" onclick="filterQuests('tomorrow')">Завтра</button>
+        <button class="tab" data-qtab="active" onclick="filterQuests('active')">Все</button>
+        <button class="tab" data-qtab="done" onclick="filterQuests('done')">Готово</button>
       </div>
-
-      <div id="quests-list">
-        <!-- filled by JS -->
-      </div>
+      <div id="quests-list"></div>
     </div>
 
-    <!-- ===== MEMORY SCREEN ===== -->
+    <!-- MEMORY -->
     <div id="screen-memory" class="screen">
-      <div class="section-header">
-        <div class="section-title">Архив памяти</div>
-        <button class="btn-icon" onclick="openModal('memory')" title="Новая запись">+</button>
+      <div class="section-title">
+        Архив памяти
+        <button class="btn-icon" onclick="openModal('memory')">+</button>
       </div>
-
       <div class="tabs">
-        <button class="tab active" data-mem="all" onclick="filterMemory('all')">Все</button>
-        <button class="tab" data-mem="observation" onclick="filterMemory('observation')">Наблюдения</button>
-        <button class="tab" data-mem="gratitude" onclick="filterMemory('gratitude')">Благодарности</button>
-        <button class="tab" data-mem="result" onclick="filterMemory('result')">Результаты</button>
+        <button class="tab active" data-mtab="all" onclick="filterMemory('all')">Все</button>
+        <button class="tab" data-mtab="observation" onclick="filterMemory('observation')">Мысли</button>
+        <button class="tab" data-mtab="gratitude" onclick="filterMemory('gratitude')">Благодарности</button>
+        <button class="tab" data-mtab="result" onclick="filterMemory('result')">Результаты</button>
       </div>
-
-      <div id="memory-list">
-        <!-- filled by JS -->
-      </div>
+      <div id="memory-list"></div>
     </div>
 
-    <!-- ===== STATS SCREEN ===== -->
+    <!-- STATS -->
     <div id="screen-stats" class="screen">
-      <div class="section-header">
-        <div class="section-title">Статистика</div>
-      </div>
-
+      <div class="section-title">Статистика</div>
       <div class="stats-grid">
         <div class="stat-card">
           <div class="stat-value" id="stat-level">1</div>
@@ -795,27 +394,25 @@
           <div class="stat-label">Квестов</div>
         </div>
         <div class="stat-card">
-          <div class="stat-value" id="stat-memories">0</div>
-          <div class="stat-label">Записей</div>
+          <div class="stat-value" id="stat-earned">0 ₽</div>
+          <div class="stat-label">Заработано</div>
         </div>
       </div>
-
       <div class="card">
-        <div class="card-title">Прогресс по направлениям</div>
-        <div id="stats-directions">
-          <!-- filled by JS -->
-        </div>
+        <div class="section-title" style="margin-bottom:10px">Прогресс направлений</div>
+        <div id="stats-directions"></div>
       </div>
-
-      <div class="card" style="margin-top: 12px;">
-        <div class="card-title">Достижения</div>
-        <div id="achievements-list">
-          <!-- filled by JS -->
-        </div>
+      <div class="card" style="margin-top:12px">
+        <div class="section-title" style="margin-bottom:10px">Достижения</div>
+        <div id="achievements-list"></div>
+      </div>
+      <div style="margin-top:16px; display:flex; gap:8px;">
+        <button class="btn btn-ghost btn-sm" style="flex:1" onclick="exportData()">Экспорт</button>
+        <button class="btn btn-ghost btn-sm" style="flex:1" onclick="document.getElementById('import-input').click()">Импорт</button>
+        <input type="file" id="import-input" accept=".json" onchange="importData(event)">
       </div>
     </div>
 
-    <!-- ===== BOTTOM NAV ===== -->
     <nav class="bottom-nav">
       <button class="nav-item active" data-screen="home" onclick="switchScreen('home')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -826,7 +423,7 @@
         Квесты
       </button>
       <button class="nav-item" data-screen="memory" onclick="switchScreen('memory')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
         Память
       </button>
       <button class="nav-item" data-screen="stats" onclick="switchScreen('stats')">
@@ -836,790 +433,1631 @@
     </nav>
   </div>
 
-  <!-- ===== MODALS ===== -->
   <div class="modal-overlay" id="modal-overlay">
-    <div class="modal" id="modal-content">
-      <!-- dynamic content -->
-    </div>
+    <div class="modal" id="modal-content"></div>
   </div>
-
-  <!-- Toast -->
   <div class="toast" id="toast"></div>
-
-  <!-- Level Up -->
   <div class="level-up-overlay" id="level-up">
     <div class="level-up-content">
       <div class="level-up-crown">👑</div>
       <div class="level-up-title">Уровень повышен!</div>
-      <div class="level-up-subtitle" id="level-up-text">Ты становишься сильнее!</div>
-      <button class="btn btn-gold" style="width: auto; padding: 12px 32px;" onclick="closeLevelUp()">Продолжить</button>
+      <div class="level-up-sub" id="level-up-text">Ты становишься сильнее</div>
+      <button class="btn btn-gold" style="width:auto;padding:11px 28px" onclick="closeLevelUp()">Продолжить</button>
     </div>
   </div>
 
-  <script>
-    // ==================== DATA MODEL ====================
-    const STORAGE_KEY = 'life_game_v1';
+<script>
+const STORAGE_KEY = 'life_game_v1';
 
-    const RANKS = [
-      { min: 1, name: 'Новичок' },
-      { min: 5, name: 'Исследователь' },
-      { min: 10, name: 'Эксперт' },
-      { min: 15, name: 'Мастер' },
-      { min: 20, name: 'Легенда' },
-      { min: 30, name: 'Архитектор жизни' }
-    ];
+const RANKS = [
+  { min: 1, name: 'Новичок' },
+  { min: 5, name: 'Исследователь' },
+  { min: 10, name: 'Эксперт' },
+  { min: 15, name: 'Мастер' },
+  { min: 20, name: 'Легенда' },
+  { min: 30, name: 'Архитектор жизни' },
+  { min: 50, name: 'Создатель реальности' },
+  { min: 100, name: 'Миф' }
+];
 
-    const DEFAULT_DIRECTIONS = [
-      { id: 'earn', name: 'Заработок', icon: '₽', color: '#f5c542' },
-      { id: 'content', name: 'Контент', icon: '▶', color: '#7c5cff' },
-      { id: 'music', name: 'Музыка', icon: '♪', color: '#34d399' },
-      { id: 'body', name: 'Тело', icon: '💪', color: '#f87171' },
-      { id: 'richness', name: 'Насыщенность', icon: '✨', color: '#60a5fa' }
-    ];
+const DEFAULT_DIRECTIONS = [
+  { id: 'earn', name: 'Заработок', icon: '₽', color: '#f5c542' },
+  { id: 'content', name: 'Контент', icon: '▶', color: '#7c5cff' },
+  { id: 'music', name: 'Музыка', icon: '♪', color: '#34d399' },
+  { id: 'body', name: 'Тело', icon: '💪', color: '#f87171' },
+  { id: 'richness', name: 'Насыщенность', icon: '✨', color: '#60a5fa' }
+];
 
-    let state = {
-      player: {
-        name: 'Игрок',
-        level: 1,
-        xp: 0,
-        totalXp: 0,
-        totalEarned: 0          // общий итог заработанных денег
-      },
-      directions: [...DEFAULT_DIRECTIONS],
-      missions: [],
-      quests: [],
-      memories: [],
-      achievements: [],
-      settings: {
-        lastDailyCheck: null
-      }
-    };
+const RELIEF_LEVELS = [
+  { id: 'light', label: 'Лёгкий', value: 0 },
+  { id: 'medium', label: 'Средний', value: 33 },
+  { id: 'good', label: 'Выраженный', value: 66 },
+  { id: 'dry', label: 'Супер сухой', value: 100 }
+];
 
-    // ==================== XP & LEVEL ====================
-    function xpForLevel(level) {
-      return Math.floor(100 * Math.pow(1.35, level - 1));
+const XP = {
+  gratitude: 25,
+  observation: 15,
+  result: 20,
+  quest_easy: 10,
+  quest_medium: 20,
+  quest_hard: 40,
+  quest_big: 60,
+  quest_boss: 100,
+  mission_progress: 30
+};
+
+let state = {
+  player: {
+    name: 'Игрок',
+    level: 1,
+    xp: 0,
+    totalXp: 0,
+    totalEarned: 0,
+    avatar: null
+  },
+  directions: JSON.parse(JSON.stringify(DEFAULT_DIRECTIONS)),
+  missions: [],
+  quests: [],
+  memories: [],
+  achievements: [],
+  settings: {
+    lastDailyReset: null,
+    notificationsAsked: false,
+    notificationsEnabled: false
+  }
+};
+
+let currentQuestFilter = 'today';
+let currentMemoryFilter = 'all';
+let memPhotoData = null;
+let recognition = null;
+let isListening = false;
+
+// ===== HELPERS =====
+function formatNum(n) {
+  if (n === null || n === undefined || n === '') return '0';
+  return Number(n).toLocaleString('ru-RU').replace(/\s/g, '.');
+}
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+function tomorrowStr() {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+function xpForLevel(lvl) { return Math.floor(100 * Math.pow(1.35, lvl - 1)); }
+function getRank(lvl) {
+  let r = RANKS[0].name;
+  for (const x of RANKS) if (lvl >= x.min) r = x.name;
+  return r;
+}
+function escapeHtml(t) {
+  const d = document.createElement('div');
+  d.textContent = t;
+  return d.innerHTML;
+}
+function formatDate(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function calcMissionProgress(m) {
+  // Body missions: progress from current relief toward target (start = 0%)
+  if (m.directionId === 'body' && m.targetRelief) {
+    const levels = RELIEF_LEVELS.map(r => r.id);
+    const curId = m.currentRelief || 'light';
+    const tgtId = m.targetRelief;
+    const curIdx = levels.indexOf(curId);
+    const tgtIdx = levels.indexOf(tgtId);
+    const startIdx = levels.indexOf(m.startRelief || curId);
+    if (curIdx >= 0 && tgtIdx >= 0) {
+      if (curIdx >= tgtIdx) return 100;
+      const range = Math.max(tgtIdx - startIdx, 1);
+      const done = Math.max(curIdx - startIdx, 0);
+      return Math.min(100, Math.round((done / range) * 100));
     }
-
-    function getRank(level) {
-      let rank = RANKS[0].name;
-      for (const r of RANKS) {
-        if (level >= r.min) rank = r.name;
-      }
-      return rank;
-    }
-
-    function addXp(amount, directionId = null) {
-      const oldLevel = state.player.level;
-      state.player.xp += amount;
-      state.player.totalXp += amount;
-
-      // Level up loop
-      while (state.player.xp >= xpForLevel(state.player.level)) {
-        state.player.xp -= xpForLevel(state.player.level);
-        state.player.level += 1;
-      }
-
-      if (state.player.level > oldLevel) {
-        showLevelUp(state.player.level);
-        unlockAchievement('level_' + state.player.level);
-      }
-
-      save();
-      renderAll();
-    }
-
-    // ==================== STORAGE ====================
-    function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function load() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw);
-          state = { ...state, ...parsed };
-
-          // Миграция старых названий направлений
-          if (state.directions && state.directions.length) {
-            state.directions = state.directions.map(d => {
-              if (d.id === 'health' || d.name === 'Здоровье') {
-                return { ...d, id: 'body', name: 'Тело', icon: '💪' };
-              }
-              if (d.id === 'self' || d.name === 'Саморазвитие') {
-                return { ...d, id: 'richness', name: 'Насыщенность', icon: '✨' };
-              }
-              return d;
-            });
-          }
-
-          // Миграция player.totalEarned
-          if (state.player.totalEarned === undefined) {
-            state.player.totalEarned = 0;
-            // Посчитаем из уже сохранённых результатов
-            state.memories.forEach(m => {
-              if (m.type === 'result' && m.amount) {
-                state.player.totalEarned += Number(m.amount) || 0;
-              }
-            });
-          }
-
-          // Обновляем missions с старыми directionId
-          state.missions.forEach(m => {
-            if (m.directionId === 'health') m.directionId = 'body';
-            if (m.directionId === 'self') m.directionId = 'richness';
-          });
-          state.quests.forEach(q => {
-            if (q.directionId === 'health') q.directionId = 'body';
-            if (q.directionId === 'self') q.directionId = 'richness';
-          });
-
-        } catch (e) {
-          console.error('Load error', e);
-        }
-      }
-    }
-
-    // ==================== RENDER ====================
-    function renderAll() {
-      renderProfile();
-      renderDirections();
-      renderMissions();
-      renderQuests();
-      renderMemory();
-      renderStats();
-    }
-
-    function renderProfile() {
-      const p = state.player;
-      document.getElementById('player-avatar').textContent = p.name.charAt(0).toUpperCase();
-      document.getElementById('player-name').textContent = p.name;
-      document.getElementById('player-rank').textContent = getRank(p.level) + ' · Lv.' + p.level;
-      
-      const needed = xpForLevel(p.level);
-      const pct = Math.min(100, (p.xp / needed) * 100);
-      document.getElementById('xp-current').textContent = p.xp;
-      document.getElementById('xp-needed').textContent = `/ ${needed} XP`;
-      document.getElementById('xp-bar-fill').style.width = pct + '%';
-
-      // Обновляем мотивационный текст + напоминания
-      updateMotivation();
-    }
-
-    function updateMotivation() {
-      const el = document.getElementById('motivation-text');
-      if (!el) return;
-
-      // Считаем прогресс по направлениям
-      const lowDirections = [];
-      state.directions.forEach(d => {
-        const missions = state.missions.filter(m => m.directionId === d.id && m.status === 'active');
-        let progress = 0;
-        if (missions.length) {
-          progress = missions.reduce((sum, m) => sum + calcMissionProgress(m), 0) / missions.length;
-        }
-        if (progress < 30 && missions.length > 0) {
-          lowDirections.push(d.name);
-        }
-      });
-
-      const doneToday = state.quests.filter(q => {
-        if (q.status !== 'done' || !q.completedAt) return false;
-        const d = new Date(q.completedAt);
-        const now = new Date();
-        return d.toDateString() === now.toDateString();
-      }).length;
-
-      const totalEarned = state.player.totalEarned || 0;
-      let text = '';
-
-      if (lowDirections.length > 0) {
-        text = `⚠️ Проседает: <b>${lowDirections.join(', ')}</b>. Не пропускай эти направления!`;
-      } else if (doneToday === 0) {
-        text = `Сегодня пока 0 выполненных квестов. Сделай хотя бы одно действие — и день уже не нулевой.`;
-      } else if (totalEarned > 0) {
-        text = `Общий итог заработанного: <b>${totalEarned.toLocaleString('ru-RU')} ₽</b>. Ты на правильном пути!`;
-      } else {
-        text = `Ты на правильном пути. Продолжай!`;
-      }
-
-      el.innerHTML = text;
-    }
-
-    function renderDirections() {
-      const container = document.getElementById('directions-progress');
-      if (!state.directions.length) {
-        container.innerHTML = '<div class="empty-state">Добавь направления</div>';
-        return;
-      }
-
-      // Calculate progress per direction from missions
-      const dirProgress = {};
-      state.directions.forEach(d => {
-        const missions = state.missions.filter(m => m.directionId === d.id && m.status === 'active');
-        if (missions.length === 0) {
-          dirProgress[d.id] = 0;
-        } else {
-          const avg = missions.reduce((sum, m) => sum + calcMissionProgress(m), 0) / missions.length;
-          dirProgress[d.id] = Math.round(avg);
-        }
-      });
-
-      container.innerHTML = state.directions.map(d => `
-        <div class="progress-row">
-          <div class="progress-label">
-            <span>${d.icon}</span>
-            <span>${d.name}</span>
-          </div>
-          <div class="progress-bar">
-            <div class="progress-bar-fill" style="width:${dirProgress[d.id] || 0}%; background:${d.color}"></div>
-          </div>
-          <div class="progress-percent" style="color:${d.color}">${dirProgress[d.id] || 0}%</div>
-        </div>
-      `).join('');
-    }
-
-    function calcMissionProgress(m) {
-      if (m.targetValue && m.currentValue !== undefined) {
-        return Math.min(100, Math.round((m.currentValue / m.targetValue) * 100));
-      }
-      // Fallback: by completed stages (not implemented yet fully)
-      return m.progress || 0;
-    }
-
-    function renderMissions() {
-      const container = document.getElementById('missions-list');
-      const active = state.missions.filter(m => m.status === 'active');
-
-      if (!active.length) {
-        container.innerHTML = `
-          <div class="empty-state">
-            <div style="font-size:32px">🎯</div>
-            <p>Пока нет активных миссий.<br>Создай первую большую цель!</p>
-            <button class="btn btn-primary" style="margin-top:16px; width:auto;" onclick="openModal('mission')">Создать миссию</button>
-          </div>`;
-        return;
-      }
-
-      container.innerHTML = active.map(m => {
-        const dir = state.directions.find(d => d.id === m.directionId);
-        const progress = calcMissionProgress(m);
-        return `
-          <div class="mission-card" onclick="openMissionDetail('${m.id}')">
-            <div class="mission-header">
-              <div>
-                <div class="mission-title">${m.title}</div>
-                <div class="mission-direction">${dir ? dir.icon + ' ' + dir.name : ''}</div>
-              </div>
-              <div style="font-size:20px">🎯</div>
-            </div>
-            <div class="mission-progress-big">${progress}%</div>
-            <div class="progress-bar" style="height:8px; margin-bottom:8px;">
-              <div class="progress-bar-fill" style="width:${progress}%; background:linear-gradient(90deg, var(--gold-dim), var(--gold))"></div>
-            </div>
-            <div style="font-size:13px; color:var(--text-muted); display:flex; justify-content:space-between;">
-              <span>${m.currentValue || 0} / ${m.targetValue || '—'} ${m.unit || ''}</span>
-              <span>${m.deadline ? 'до ' + formatDate(m.deadline) : ''}</span>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    function renderQuests(filter = 'active') {
-      const container = document.getElementById('quests-list');
-      let list = state.quests;
-
-      if (filter === 'active') list = list.filter(q => q.status !== 'done');
-      if (filter === 'done') list = list.filter(q => q.status === 'done');
-
-      if (!list.length) {
-        container.innerHTML = `
-          <div class="empty-state">
-            <div style="font-size:32px">⚔️</div>
-            <p>${filter === 'active' ? 'Нет активных квестов.<br>Добавь первое задание!' : 'Пока нет выполненных квестов'}</p>
-          </div>`;
-        return;
-      }
-
-      // Sort: active first, then by date
-      list.sort((a, b) => {
-        if (a.status === 'done' && b.status !== 'done') return 1;
-        if (a.status !== 'done' && b.status === 'done') return -1;
-        return new Date(b.createdAt) - new Date(a.createdAt);
-      });
-
-      container.innerHTML = list.map(q => {
-        const dir = state.directions.find(d => d.id === q.directionId);
-        const isDone = q.status === 'done';
-        return `
-          <div class="quest-item ${isDone ? 'completed' : ''}">
-            <div class="quest-check ${isDone ? 'done' : ''}" onclick="toggleQuest('${q.id}')"></div>
-            <div class="quest-content">
-              <div class="quest-title">${q.title}</div>
-              <div class="quest-meta">
-                ${dir ? `<span>${dir.icon} ${dir.name}</span>` : ''}
-                <span class="quest-xp">+${q.xp} XP</span>
-                ${q.type === 'daily' ? '<span>📅 Ежедневный</span>' : ''}
-                ${q.type === 'weekly' ? '<span>📆 Еженедельный</span>' : ''}
-              </div>
-              ${q.result ? `<div class="result-badge">💰 ${q.result}</div>` : ''}
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    function renderMemory(filter = 'all') {
-      const container = document.getElementById('memory-list');
-      let list = [...state.memories].reverse();
-
-      if (filter !== 'all') {
-        list = list.filter(m => m.type === filter);
-      }
-
-      if (!list.length) {
-        container.innerHTML = `
-          <div class="empty-state">
-            <div style="font-size:32px">📝</div>
-            <p>Архив пока пуст.<br>Записывай наблюдения, благодарности и результаты!</p>
-          </div>`;
-        return;
-      }
-
-      container.innerHTML = list.map(m => `
-        <div class="memory-item">
-          <div class="memory-header">
-            <strong style="font-size:14px">${m.type === 'gratitude' ? '🙏 Благодарность' : m.type === 'result' ? '💰 Результат' : '💡 Наблюдение'}</strong>
-            <span class="memory-date">${formatDate(m.createdAt)}</span>
-          </div>
-          <div style="font-size:14px; line-height:1.5; white-space:pre-wrap;">${escapeHtml(m.text)}</div>
-          ${m.amount ? `<div class="result-badge" style="margin-top:8px;">+${m.amount} ₽</div>` : ''}
-          <div class="memory-tags">
-            ${(m.tags || []).map(t => `<span class="tag ${m.type === 'gratitude' ? 'gratitude' : ''}">${t}</span>`).join('')}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function renderStats() {
-      document.getElementById('stat-level').textContent = state.player.level;
-      document.getElementById('stat-xp').textContent = state.player.totalXp;
-      document.getElementById('stat-quests').textContent = state.quests.filter(q => q.status === 'done').length;
-      document.getElementById('stat-memories').textContent = state.memories.length;
-
-      // Directions in stats
-      const dirContainer = document.getElementById('stats-directions');
-      dirContainer.innerHTML = state.directions.map(d => {
-        const missions = state.missions.filter(m => m.directionId === d.id);
-        const progress = missions.length
-          ? Math.round(missions.reduce((s, m) => s + calcMissionProgress(m), 0) / missions.length)
-          : 0;
-        return `
-          <div class="progress-row">
-            <div class="progress-label"><span>${d.icon}</span> ${d.name}</div>
-            <div class="progress-bar">
-              <div class="progress-bar-fill" style="width:${progress}%; background:${d.color}"></div>
-            </div>
-            <div class="progress-percent">${progress}%</div>
-          </div>`;
-      }).join('');
-
-      // Achievements
-      const achContainer = document.getElementById('achievements-list');
-      const allAchievements = [
-        { id: 'first_quest', title: 'Первые шаги', desc: 'Выполни 1 квест', icon: '✅' },
-        { id: 'quests_10', title: 'Активный', desc: 'Выполни 10 квестов', icon: '⭐' },
-        { id: 'first_mission', title: 'Цель поставлена', desc: 'Создай первую миссию', icon: '🎯' },
-        { id: 'memory_5', title: 'Наблюдатель', desc: '5 записей в архиве', icon: '📝' },
-        { id: 'gratitude_3', title: 'Благодарный', desc: '3 благодарности', icon: '🙏' },
-        { id: 'level_5', title: 'Растущий', desc: 'Достигни 5 уровня', icon: '📈' },
-        { id: 'result_money', title: 'Первые деньги', desc: 'Запиши денежный результат', icon: '💰' }
-      ];
-
-      achContainer.innerHTML = allAchievements.map(a => {
-        const unlocked = state.achievements.includes(a.id);
-        return `
-          <div style="display:flex; align-items:center; gap:12px; padding:10px 0; opacity:${unlocked ? 1 : 0.4}; border-bottom:1px solid var(--border);">
-            <div style="font-size:24px">${a.icon}</div>
-            <div>
-              <div style="font-weight:600; font-size:14px">${a.title}</div>
-              <div style="font-size:12px; color:var(--text-muted)">${a.desc}</div>
-            </div>
-            ${unlocked ? '<div style="margin-left:auto; color:var(--green)">✓</div>' : ''}
-          </div>`;
-      }).join('');
-    }
-
-    // ==================== ACTIONS ====================
-    function toggleQuest(id) {
-      const quest = state.quests.find(q => q.id === id);
-      if (!quest) return;
-
-      if (quest.status === 'done') {
-        // Uncomplete
-        quest.status = 'active';
-        // Optionally remove XP (we don't remove for now)
-      } else {
-        quest.status = 'done';
-        quest.completedAt = new Date().toISOString();
-        addXp(quest.xp, quest.directionId);
-        showToast(`+${quest.xp} XP 🎉`);
-        checkAchievements();
-      }
-      save();
-      renderQuests(currentQuestFilter);
-      renderAll();
-    }
-
-    function checkAchievements() {
-      const doneQuests = state.quests.filter(q => q.status === 'done').length;
-      if (doneQuests >= 1) unlockAchievement('first_quest');
-      if (doneQuests >= 10) unlockAchievement('quests_10');
-      if (state.missions.length >= 1) unlockAchievement('first_mission');
-      if (state.memories.length >= 5) unlockAchievement('memory_5');
-      if (state.memories.filter(m => m.type === 'gratitude').length >= 3) unlockAchievement('gratitude_3');
-      if (state.player.level >= 5) unlockAchievement('level_5');
-      if (state.memories.some(m => m.type === 'result' && m.amount)) unlockAchievement('result_money');
-    }
-
-    function unlockAchievement(id) {
-      if (!state.achievements.includes(id)) {
-        state.achievements.push(id);
-        showToast('🏆 Достижение разблокировано!');
-        save();
-      }
-    }
-
-    // ==================== MODALS ====================
-    function openModal(type, data = null) {
-      const overlay = document.getElementById('modal-overlay');
-      const content = document.getElementById('modal-content');
-      let html = '';
-
-      if (type === 'mission') {
-        html = `
-          <div class="modal-header">
-            <div class="modal-title">Новая главная миссия</div>
-            <button class="modal-close" onclick="closeModal()">×</button>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Название миссии</label>
-            <input class="form-input" id="m-title" placeholder="Например: Заработать 1 000 000 ₽" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Жизненное направление</label>
-            <select class="form-select" id="m-direction">
-              ${state.directions.map(d => `<option value="${d.id}">${d.icon} ${d.name}</option>`).join('')}
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Текущее значение</label>
-            <input class="form-input" id="m-current" type="number" placeholder="0" value="0" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Целевое значение</label>
-            <input class="form-input" id="m-target" type="number" placeholder="1000000" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Единица измерения</label>
-            <input class="form-input" id="m-unit" placeholder="₽ / подписчиков / слушателей" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Дедлайн (необязательно)</label>
-            <input class="form-input" id="m-deadline" type="date" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Описание</label>
-            <textarea class="form-textarea" id="m-desc" placeholder="Зачем тебе эта цель?"></textarea>
-          </div>
-          <button class="btn btn-primary" onclick="saveMission()">Создать миссию</button>
-        `;
-      }
-
-      if (type === 'quest') {
-        html = `
-          <div class="modal-header">
-            <div class="modal-title">Новый квест</div>
-            <button class="modal-close" onclick="closeModal()">×</button>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Название квеста</label>
-            <input class="form-input" id="q-title" placeholder="Конкретное действие..." />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Направление</label>
-            <select class="form-select" id="q-direction">
-              ${state.directions.map(d => `<option value="${d.id}">${d.icon} ${d.name}</option>`).join('')}
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Тип</label>
-            <select class="form-select" id="q-type">
-              <option value="regular">Обычный</option>
-              <option value="daily">Ежедневный</option>
-              <option value="weekly">Еженедельный</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Сложность / XP</label>
-            <select class="form-select" id="q-xp">
-              <option value="10">Лёгкий — 10 XP</option>
-              <option value="20" selected>Средний — 20 XP</option>
-              <option value="40">Сложный — 40 XP</option>
-              <option value="60">Большой — 60 XP</option>
-              <option value="100">Босс — 100 XP</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Результат действия (опционально)</label>
-            <input class="form-input" id="q-result" placeholder="Например: +10 000 ₽ за бота" />
-          </div>
-          <button class="btn btn-primary" onclick="saveQuest()">Создать квест</button>
-        `;
-      }
-
-      if (type === 'memory') {
-        html = `
-          <div class="modal-header">
-            <div class="modal-title">Новая запись</div>
-            <button class="modal-close" onclick="closeModal()">×</button>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Тип записи</label>
-            <select class="form-select" id="mem-type" onchange="toggleResultField()">
-              <option value="observation">💡 Наблюдение / мысль</option>
-              <option value="gratitude">🙏 Благодарность</option>
-              <option value="result">💰 Реальный результат</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Текст</label>
-            <textarea class="form-textarea" id="mem-text" placeholder="Что интересного сегодня произошло / за что благодарен / какой результат получил..."></textarea>
-          </div>
-          <div class="form-group" id="result-amount-group" style="display:none;">
-            <label class="form-label">Сумма (₽)</label>
-            <input class="form-input" id="mem-amount" type="number" placeholder="10000" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Теги (через запятую)</label>
-            <input class="form-input" id="mem-tags" placeholder="работа, идея, музыка..." />
-          </div>
-          <button class="btn btn-primary" onclick="saveMemory()">Сохранить</button>
-        `;
-      }
-
-      if (type === 'update-mission' && data) {
-        const m = state.missions.find(x => x.id === data);
-        if (!m) return;
-        html = `
-          <div class="modal-header">
-            <div class="modal-title">Обновить прогресс</div>
-            <button class="modal-close" onclick="closeModal()">×</button>
-          </div>
-          <div class="form-group">
-            <label class="form-label">${m.title}</label>
-            <div style="font-size:13px; color:var(--text-muted); margin-bottom:8px;">Текущее: ${m.currentValue || 0} ${m.unit || ''}</div>
-            <input class="form-input" id="upd-current" type="number" value="${m.currentValue || 0}" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Добавить результат (например доход)</label>
-            <input class="form-input" id="upd-add" type="number" placeholder="Сколько прибавилось?" />
-          </div>
-          <button class="btn btn-primary" onclick="updateMissionProgress('${m.id}')">Обновить</button>
-        `;
-      }
-
-      content.innerHTML = html;
-      overlay.classList.add('active');
-    }
-
-    function closeModal() {
-      document.getElementById('modal-overlay').classList.remove('active');
-    }
-
-    function toggleResultField() {
-      const type = document.getElementById('mem-type').value;
-      document.getElementById('result-amount-group').style.display = type === 'result' ? 'block' : 'none';
-    }
-
-    function saveMission() {
-      const title = document.getElementById('m-title').value.trim();
-      if (!title) return showToast('Введи название миссии');
-
-      const mission = {
-        id: 'm_' + Date.now(),
-        title,
-        directionId: document.getElementById('m-direction').value,
-        currentValue: Number(document.getElementById('m-current').value) || 0,
-        targetValue: Number(document.getElementById('m-target').value) || 100,
-        unit: document.getElementById('m-unit').value.trim() || '',
-        deadline: document.getElementById('m-deadline').value || null,
-        description: document.getElementById('m-desc').value.trim(),
-        status: 'active',
-        progress: 0,
-        createdAt: new Date().toISOString()
-      };
-
-      state.missions.push(mission);
-      checkAchievements();
-      save();
-      closeModal();
-      renderAll();
-      showToast('Миссия создана! 🎯');
-    }
-
-    function saveQuest() {
-      const title = document.getElementById('q-title').value.trim();
-      if (!title) return showToast('Введи название квеста');
-
-      const quest = {
-        id: 'q_' + Date.now(),
-        title,
-        directionId: document.getElementById('q-direction').value,
-        type: document.getElementById('q-type').value,
-        xp: Number(document.getElementById('q-xp').value),
-        result: document.getElementById('q-result').value.trim() || null,
-        status: 'active',
-        createdAt: new Date().toISOString()
-      };
-
-      state.quests.push(quest);
-      save();
-      closeModal();
-      renderAll();
-      showToast('Квест добавлен! ⚔️');
-    }
-
-    function saveMemory() {
-      const text = document.getElementById('mem-text').value.trim();
-      if (!text) return showToast('Напиши что-нибудь');
-
-      const type = document.getElementById('mem-type').value;
-      const tags = document.getElementById('mem-tags').value.split(',').map(t => t.trim()).filter(Boolean);
-      const amount = type === 'result' ? Number(document.getElementById('mem-amount').value) || null : null;
-
-      const memory = {
-        id: 'mem_' + Date.now(),
-        type,
-        text,
-        tags,
-        amount,
-        createdAt: new Date().toISOString()
-      };
-
-      state.memories.push(memory);
-
-      // If it's a money result — добавляем в общий итог
-      if (type === 'result' && amount) {
-        state.player.totalEarned = (state.player.totalEarned || 0) + amount;
-        addXp(15);
-        showToast(`+${amount.toLocaleString('ru-RU')} ₽ в общий итог! +15 XP`);
-      } else if (type === 'gratitude') {
-        addXp(5);
-        showToast('Благодарность сохранена 🙏 +5 XP');
-      } else {
-        addXp(5);
-        showToast('Наблюдение сохранено 💡 +5 XP');
-      }
-
-      checkAchievements();
-      save();
-      closeModal();
-      renderAll();
-    }
-
-    function updateMissionProgress(id) {
-      const m = state.missions.find(x => x.id === id);
-      if (!m) return;
-
-      const newVal = Number(document.getElementById('upd-current').value);
-      const add = Number(document.getElementById('upd-add').value) || 0;
-
-      m.currentValue = newVal + add;
-      save();
-      closeModal();
-      renderAll();
-      showToast('Прогресс обновлён!');
-    }
-
-    function openMissionDetail(id) {
-      openModal('update-mission', id);
-    }
-
-    // ==================== UI HELPERS ====================
-    let currentQuestFilter = 'active';
-    let currentMemoryFilter = 'all';
-
-    function switchScreen(name) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById('screen-' + name).classList.add('active');
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      document.querySelector(`.nav-item[data-screen="${name}"]`).classList.add('active');
-    }
-
-    function filterQuests(type) {
-      currentQuestFilter = type;
-      document.querySelectorAll('#screen-quests .tab').forEach(t => t.classList.remove('active'));
-      document.querySelector(`#screen-quests .tab[data-tab="${type}"]`).classList.add('active');
-      renderQuests(type);
-    }
-
-    function filterMemory(type) {
-      currentMemoryFilter = type;
-      document.querySelectorAll('#screen-memory .tab').forEach(t => t.classList.remove('active'));
-      document.querySelector(`#screen-memory .tab[data-mem="${type}"]`).classList.add('active');
-      renderMemory(type);
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2500);
-    }
-
-    function showLevelUp(level) {
-      document.getElementById('level-up-text').textContent = `Теперь ты ${getRank(level)} · Lv.${level}`;
-      document.getElementById('level-up').classList.add('active');
-    }
-
-    function closeLevelUp() {
-      document.getElementById('level-up').classList.remove('active');
-    }
-
-    function formatDate(iso) {
-      if (!iso) return '';
-      const d = new Date(iso);
-      return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
-    }
-
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
-
-    // ==================== INIT ====================
-    function init() {
-      load();
-
-      // First run — ask for name
-      if (!localStorage.getItem(STORAGE_KEY) || state.player.name === 'Игрок') {
-        const name = prompt('Как тебя зовут, игрок?', 'Игрок');
-        if (name && name.trim()) {
-          state.player.name = name.trim();
-          save();
-        }
-      }
-
-      renderAll();
-    }
-
-    // Close modal on overlay click
-    document.getElementById('modal-overlay').addEventListener('click', (e) => {
-      if (e.target.id === 'modal-overlay') closeModal();
+  }
+  if (m.targetValue && m.currentValue !== undefined && Number(m.targetValue) !== 0) {
+    return Math.min(100, Math.round((m.currentValue / m.targetValue) * 100));
+  }
+  return m.progress || 0;
+}
+
+// ===== STORAGE =====
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function load() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return;
+  try {
+    const parsed = JSON.parse(raw);
+    state = { ...state, ...parsed };
+    if (!state.player.avatar) state.player.avatar = null;
+    if (state.player.totalEarned === undefined) state.player.totalEarned = 0;
+    if (!state.settings) state.settings = { lastDailyReset: null, notificationsAsked: false, notificationsEnabled: false };
+
+    state.directions = (state.directions || []).map(d => {
+      if (d.id === 'health' || d.name === 'Здоровье') return { ...d, id: 'body', name: 'Тело', icon: '💪' };
+      if (d.id === 'self' || d.name === 'Саморазвитие') return { ...d, id: 'richness', name: 'Насыщенность', icon: '✨' };
+      return d;
+    });
+    state.missions.forEach(m => {
+      if (m.directionId === 'health') m.directionId = 'body';
+      if (m.directionId === 'self') m.directionId = 'richness';
+    });
+    state.quests.forEach(q => {
+      if (q.directionId === 'health') q.directionId = 'body';
+      if (q.directionId === 'self') q.directionId = 'richness';
     });
 
-    init();
-  </script>
+    // Day change handled by ensureDailyReset (same rules)
+    ensureDailyReset();
+  } catch (e) { console.error(e); }
+}
+
+// ===== XP =====
+function addXp(amount) {
+  const old = state.player.level;
+  state.player.xp += amount;
+  state.player.totalXp += amount;
+  while (state.player.xp >= xpForLevel(state.player.level)) {
+    state.player.xp -= xpForLevel(state.player.level);
+    state.player.level++;
+  }
+  if (state.player.level > old) {
+    showLevelUp(state.player.level);
+    unlockAchievement('level_' + state.player.level);
+  }
+  save();
+  renderAll();
+}
+
+// ===== VOICE =====
+function startVoice(targetType) {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    showToast('Голосовой ввод не поддерживается в этом браузере');
+    return;
+  }
+  if (isListening && recognition) {
+    recognition.stop();
+    isListening = false;
+    updateVoiceButtons();
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = 'ru-RU';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    isListening = true;
+    updateVoiceButtons();
+    showToast('Слушаю... говори');
+  };
+  recognition.onend = () => {
+    isListening = false;
+    updateVoiceButtons();
+  };
+  recognition.onerror = () => {
+    isListening = false;
+    updateVoiceButtons();
+    showToast('Не удалось распознать');
+  };
+  recognition.onresult = (event) => {
+    const text = event.results[0][0].transcript;
+    handleVoiceResult(text, targetType);
+  };
+  recognition.start();
+}
+
+function updateVoiceButtons() {
+  document.querySelectorAll('.btn-voice').forEach(btn => {
+    if (isListening) {
+      btn.classList.add('listening');
+      btn.textContent = '⏹ Остановить';
+    } else {
+      btn.classList.remove('listening');
+      btn.textContent = '🎤 Голосовой ввод';
+    }
+  });
+}
+
+// ===== RUSSIAN NUMBER PARSER =====
+// "сто тысяч" → 100000, "один миллион" → 1000000, "1 млн" → 1000000
+const RU_NUM_WORDS = {
+  'ноль':0,'один':1,'одна':1,'одну':1,'одно':1,'два':2,'две':2,'три':3,'четыре':4,
+  'пять':5,'шесть':6,'семь':7,'восемь':8,'девять':9,'десять':10,
+  'одиннадцать':11,'двенадцать':12,'тринадцать':13,'четырнадцать':14,
+  'пятнадцать':15,'шестнадцать':16,'семнадцать':17,'восемнадцать':18,'девятнадцать':19,
+  'двадцать':20,'тридцать':30,'сорок':40,'пятьдесят':50,
+  'шестьдесят':60,'семьдесят':70,'восемьдесят':80,'девяносто':90,
+  'сто':100,'двести':200,'триста':300,'четыреста':400,'пятьсот':500,
+  'шестьсот':600,'семьсот':700,'восемьсот':800,'девятьсот':900,
+  'полтора':1.5,'полторы':1.5
+};
+
+function wordsToInt(phrase) {
+  // Convert "двести пятьдесят" → 250, "сто" → 100
+  if (!phrase) return null;
+  const s = phrase.toLowerCase().replace(/ё/g, 'е').trim();
+  if (!s) return null;
+  if (/^\d+[.,]?\d*$/.test(s.replace(/\s/g, ''))) {
+    return parseFloat(s.replace(/\s/g, '').replace(',', '.'));
+  }
+  let total = 0;
+  let found = false;
+  // Sort longer words first so "пятнадцать" wins over "пять"
+  const keys = Object.keys(RU_NUM_WORDS).sort((a, b) => b.length - a.length);
+  let rest = s;
+  for (const w of keys) {
+    const re = new RegExp(w, 'g');
+    if (re.test(rest)) {
+      total += RU_NUM_WORDS[w];
+      rest = rest.replace(re, ' ');
+      found = true;
+    }
+  }
+  if (/полтор/.test(s)) return 1.5;
+  return found ? total : null;
+}
+
+function parseSpokenNumber(str) {
+  if (!str) return null;
+  let s = String(str).toLowerCase().replace(/ё/g, 'е').trim();
+  s = s.replace(/(\d)(млн|млрд|тыс|лям|миллион|тысяч)/gi, '$1 $2');
+  s = s.replace(/\s+/g, ' ').trim();
+
+  // Pure digits
+  if (/^\d+[.,]?\d*$/.test(s.replace(/\s/g, ''))) {
+    return Number(s.replace(/\s/g, '').replace(',', '.'));
+  }
+
+  // SCALE: billion / million / thousand — MUST apply zeros
+  const scales = [
+    { re: /миллиард[а-я]*|млрд/i, mul: 1e9 },
+    { re: /миллион[а-я]*|млн|лям[а-я]*/i, mul: 1e6 },
+    { re: /тысяч[а-я]*|тыс\.?\b/i, mul: 1e3 }
+  ];
+
+  for (const { re, mul } of scales) {
+    if (!re.test(s)) continue;
+
+    // "1.5 млн", "100 тысяч", "2млн"
+    const digScale = s.match(/(\d+[.,]?\d*)\s*(?:миллиард|млрд|миллион|млн|лям|тысяч|тыс)/i);
+    if (digScale) {
+      return Math.round(parseFloat(digScale[1].replace(',', '.')) * mul);
+    }
+
+    // "сто тысяч", "один миллион", "двести пятьдесят тысяч"
+    // Take everything BEFORE the scale word
+    const before = s.split(re)[0].trim();
+    let base = wordsToInt(before);
+    if (base === null || base === 0) {
+      // bare "миллион" / "тысяча" without number → 1 * scale
+      base = 1;
+    }
+    return Math.round(base * mul);
+  }
+
+  // No scale word — just word number or digits
+  const w = wordsToInt(s);
+  if (w !== null) return w;
+
+  const dig = s.match(/\d+[.,]?\d*/);
+  if (dig) return Number(dig[0].replace(',', '.'));
+  return null;
+}
+
+function extractSpokenNumbers(str) {
+  const s = String(str).toLowerCase().replace(/ё/g, 'е')
+    .replace(/(\d)(млн|млрд|тыс|лям|миллион|тысяч)/gi, '$1 $2')
+    .replace(/\s+/g, ' ');
+
+  const results = [];
+  const used = new Set();
+
+  // Find each SCALE word and take only a short prefix before it (max 3 words / one number)
+  const scaleRe = /миллиард[а-я]*|млрд|миллион[а-я]*|млн|лям[а-я]*|тысяч[а-я]*|тыс\.?/gi;
+  let m;
+  while ((m = scaleRe.exec(s)) !== null) {
+    const scaleWord = m[0];
+    const before = s.slice(0, m.index).trim();
+    // Last number-or-words chunk before scale (avoid eating previous numbers)
+    const prefixMatch = before.match(/(\d+[.,]?\d*|(?:[а-яё]+\s+){0,2}[а-яё]+)\s*$/);
+    const prefix = prefixMatch ? prefixMatch[1].trim() : '';
+    // Don't use prefix if it ends with another scale leftover
+    const phrase = (prefix + ' ' + scaleWord).trim();
+    const n = parseSpokenNumber(phrase);
+    if (n !== null && n > 0 && !used.has(n)) {
+      results.push(n);
+      used.add(n);
+    }
+  }
+
+  // Long plain numbers: 100000, 1 000 000
+  const plain = s.match(/\d{1,3}(?:[\s]\d{3})+|\d{4,}/g) || [];
+  for (const p of plain) {
+    const n = Number(p.replace(/\s/g, ''));
+    if (n > 0 && !used.has(n)) { results.push(n); used.add(n); }
+  }
+
+  // Only if nothing found — small standalone numbers
+  if (!results.length) {
+    const small = s.match(/\b\d+\b/g) || [];
+    for (const p of small) {
+      const n = Number(p);
+      if (n > 0 && !used.has(n)) { results.push(n); used.add(n); }
+    }
+  }
+
+  return results;
+}
+
+function handleVoiceResult(text, targetType) {
+  const raw = text.trim();
+  const lower = raw.toLowerCase();
+  showToast('Распознано: ' + raw.slice(0, 50) + (raw.length > 50 ? '...' : ''));
+
+  // --- MEMORY ---
+  if (targetType === 'memory') {
+    const el = document.getElementById('mem-text');
+    if (el) el.value = (el.value ? el.value + ' ' : '') + raw;
+    if (/благодар|спасибо|рад\b|признателен/.test(lower)) {
+      const sel = document.getElementById('mem-type');
+      if (sel) { sel.value = 'gratitude'; toggleResultField(); }
+    } else if (/заработал|получил|руб|доход|прибыль|млн|миллион|тысяч/.test(lower)) {
+      const sel = document.getElementById('mem-type');
+      if (sel) { sel.value = 'result'; toggleResultField(); }
+      const nums = extractSpokenNumbers(raw);
+      if (nums.length && document.getElementById('mem-amount')) {
+        document.getElementById('mem-amount').value = nums[nums.length - 1];
+      }
+    }
+    return;
+  }
+
+  // --- QUEST ---
+  if (targetType === 'quest') {
+    // Try field-by-field: "название ... направление ... сложность ..."
+    const titleMatch = lower.match(/(?:название|квест|задача)[:\s]+(.+?)(?=\s+(?:направление|тип|сложность|когда|завтра|сегодня)|$)/i);
+    const dirMatch = lower.match(/направление[:\s]+(заработок|контент|музыка|тело|насыщенность)/i);
+    const whenMatch = lower.match(/\b(завтра|сегодня)\b/);
+    const typeMatch = lower.match(/\b(ежедневн\w*|еженедельн\w*|обычн\w*)\b/);
+    const hardMatch = lower.match(/\b(лёгк\w*|легк\w*|средн\w*|сложн\w*|больш\w*|босс)\b/);
+
+    if (titleMatch || dirMatch || whenMatch || typeMatch) {
+      if (titleMatch) {
+        const t = document.getElementById('q-title');
+        if (t) t.value = titleMatch[1].trim();
+      } else if (!document.getElementById('q-title')?.value) {
+        document.getElementById('q-title').value = raw;
+      }
+      if (dirMatch) {
+        const map = { заработок: 'earn', контент: 'content', музыка: 'music', тело: 'body', насыщенность: 'richness' };
+        const sel = document.getElementById('q-direction');
+        if (sel && map[dirMatch[1].toLowerCase()]) sel.value = map[dirMatch[1].toLowerCase()];
+      }
+      if (whenMatch) {
+        const sel = document.getElementById('q-when');
+        if (sel) sel.value = whenMatch[1] === 'завтра' ? 'tomorrow' : 'today';
+      }
+      if (typeMatch) {
+        const sel = document.getElementById('q-type');
+        if (sel) {
+          if (/ежедневн/.test(typeMatch[1])) sel.value = 'daily';
+          else if (/еженедельн/.test(typeMatch[1])) sel.value = 'weekly';
+          else sel.value = 'regular';
+        }
+      }
+      if (hardMatch) {
+        const sel = document.getElementById('q-xp');
+        if (sel) {
+          const h = hardMatch[1];
+          if (/лёгк|легк/.test(h)) sel.value = '10';
+          else if (/средн/.test(h)) sel.value = '20';
+          else if (/сложн/.test(h)) sel.value = '40';
+          else if (/больш/.test(h)) sel.value = '60';
+          else if (/босс/.test(h)) sel.value = '100';
+        }
+      }
+    } else {
+      // Whole phrase = title
+      const t = document.getElementById('q-title');
+      if (t) t.value = raw;
+    }
+    return;
+  }
+
+  // --- MISSION ---
+  if (targetType === 'mission') {
+    const t = lower;
+    const dirMatch = t.match(/(?:направление\s*)?(заработок|контент|музыка|тело|насыщенность)/i);
+    const titleMatch = t.match(/(?:название|миссия)\s*[:\s]+(.+?)(?=\s+(?:направление|текущ|целев|единиц|описание|заработок|контент|музыка|тело)|$)/i);
+    const descMatch = t.match(/описание\s*[:\s]+(.+)/i);
+
+    // Title
+    if (titleMatch) {
+      document.getElementById('m-title').value = titleMatch[1].trim();
+    } else if (!/(текущ|целев|направление|описание|единиц)/.test(t)) {
+      if (!document.getElementById('m-title').value) {
+        document.getElementById('m-title').value = raw
+          .replace(/\b\d[\d\s.]*\d?\b/g, '')
+          .replace(/рубл[а-я]*|миллион[а-я]*|млн|тысяч[а-я]*|тыс/gi, '')
+          .replace(/\s+/g, ' ')
+          .trim() || raw;
+      }
+    }
+
+    // Direction
+    if (dirMatch) {
+      const map = { заработок: 'earn', контент: 'content', музыка: 'music', тело: 'body', насыщенность: 'richness' };
+      const key = dirMatch[1].toLowerCase();
+      const sel = document.getElementById('m-direction');
+      if (sel && map[key]) {
+        sel.value = map[key];
+        sel.dispatchEvent(new Event('change'));
+      }
+    }
+
+    // Numbers: try keyword-based first, then all extracted numbers
+    const curPhrase = t.match(/(?:текущ\w*|сейчас|уже)\s*[:\s]*([а-яё\d\s.]+?)(?=\s+(?:целев|цель|единиц|описание|направление)|$)/i);
+    const tgtPhrase = t.match(/(?:целев\w*|цель\s*до|до\s*цели)\s*[:\s]*([а-яё\d\s.]+?)(?=\s+(?:текущ|единиц|описание|направление)|$)/i)
+      || t.match(/(?:заработать|набрать|достичь)\s+([а-яё\d\s.]+?)(?=\s+(?:руб|₽|подписчик|текущ|направление|описание)|$)/i);
+
+    let curNum = curPhrase ? parseSpokenNumber(curPhrase[1]) : null;
+    let tgtNum = tgtPhrase ? parseSpokenNumber(tgtPhrase[1]) : null;
+
+    // Fallback: all numbers in phrase
+    const allNums = extractSpokenNumbers(raw);
+    if (curNum === null && tgtNum === null && allNums.length >= 2) {
+      curNum = allNums[0];
+      tgtNum = allNums[1];
+    } else if (tgtNum === null && allNums.length === 1) {
+      tgtNum = allNums[0];
+    } else if (curNum === null && allNums.length === 1 && /текущ|сейчас/.test(t)) {
+      curNum = allNums[0];
+    } else {
+      if (curNum === null && allNums.length) curNum = allNums[0];
+      if (tgtNum === null && allNums.length > 1) tgtNum = allNums[allNums.length - 1];
+    }
+
+    if (curNum !== null) {
+      const el = document.getElementById('m-current') || document.getElementById('m-weight');
+      if (el) el.value = curNum;
+    }
+    if (tgtNum !== null) {
+      const el = document.getElementById('m-target') || document.getElementById('m-target-weight');
+      if (el) el.value = tgtNum;
+    }
+
+    if (curNum !== null || tgtNum !== null) {
+      showToast(
+        (curNum !== null ? 'Текущее: ' + formatNum(curNum) : '') +
+        (curNum !== null && tgtNum !== null ? ' · ' : '') +
+        (tgtNum !== null ? 'Цель: ' + formatNum(tgtNum) : '')
+      );
+    }
+
+    // Unit
+    const elUnit = document.getElementById('m-unit');
+    if (elUnit) {
+      if (/рубл|₽|\bруб\b/.test(t)) elUnit.value = '₽';
+      else if (/подписчик/.test(t)) elUnit.value = 'подписчиков';
+      else if (/кг|килограм/.test(t)) elUnit.value = 'кг';
+      else if (/слуш/.test(t)) elUnit.value = 'слушателей';
+    }
+
+    if (descMatch) {
+      document.getElementById('m-desc').value = descMatch[1].trim();
+    }
+
+    // Relief for body
+    if (/лёгк|легк/.test(t)) {
+      const el = document.getElementById('m-current-relief');
+      if (el) el.value = 'light';
+    }
+    if (/средн/.test(t) && /рельеф|тело|текущ/.test(t)) {
+      const el = document.getElementById('m-current-relief');
+      if (el) el.value = 'medium';
+    }
+    if (/выраженн/.test(t)) {
+      const el = document.getElementById('m-target-relief') || document.getElementById('m-current-relief');
+      if (el) el.value = 'good';
+    }
+    if (/супер\s*сух|сухой/.test(t)) {
+      const el = document.getElementById('m-target-relief');
+      if (el) el.value = 'dry';
+    }
+    return;
+  }
+
+  // --- UPDATE ---
+  if (targetType === 'update') {
+    const nums = extractSpokenNumbers(raw);
+    if (nums.length) {
+      const el = document.getElementById('upd-add') || document.getElementById('upd-current') || document.getElementById('upd-weight');
+      if (el) el.value = nums[nums.length - 1];
+    }
+    if (/лёгк|легк/.test(lower)) {
+      const el = document.getElementById('upd-relief');
+      if (el) el.value = 'light';
+    }
+    if (/средн/.test(lower)) {
+      const el = document.getElementById('upd-relief');
+      if (el) el.value = 'medium';
+    }
+    if (/выраженн/.test(lower)) {
+      const el = document.getElementById('upd-relief');
+      if (el) el.value = 'good';
+    }
+    if (/супер\s*сух|сухой/.test(lower)) {
+      const el = document.getElementById('upd-relief');
+      if (el) el.value = 'dry';
+    }
+  }
+}
+
+// ===== RENDER =====
+function renderAll() {
+  renderProfile();
+  renderDirections();
+  renderMissions();
+  renderQuests(currentQuestFilter);
+  renderMemory(currentMemoryFilter);
+  renderStats();
+  updateMotivation();
+}
+
+function renderProfile() {
+  const p = state.player;
+  const av = document.getElementById('player-avatar');
+  if (p.avatar) av.innerHTML = `<img src="${p.avatar}" alt="">`;
+  else av.textContent = (p.name || 'И')[0].toUpperCase();
+  document.getElementById('player-name').textContent = p.name;
+  document.getElementById('player-rank').textContent = `${getRank(p.level)} · Lv.${p.level}`;
+  const need = xpForLevel(p.level);
+  document.getElementById('xp-current').textContent = formatNum(p.xp);
+  document.getElementById('xp-needed').textContent = `/ ${formatNum(need)} XP`;
+  document.getElementById('xp-bar-fill').style.width = Math.min(100, (p.xp / need) * 100) + '%';
+}
+
+function renderDirections() {
+  const box = document.getElementById('directions-progress');
+  const dirProg = {};
+  state.directions.forEach(d => {
+    const ms = state.missions.filter(m => m.directionId === d.id && m.status === 'active');
+    dirProg[d.id] = ms.length
+      ? Math.round(ms.reduce((s, m) => s + calcMissionProgress(m), 0) / ms.length)
+      : 0;
+  });
+  box.innerHTML = state.directions.map(d => `
+    <div class="dir-row">
+      <div class="dir-label"><span>${d.icon}</span> ${d.name}</div>
+      <div class="dir-bar"><div class="dir-bar-fill" style="width:${dirProg[d.id]}%;background:${d.color}"></div></div>
+      <div class="dir-pct" style="color:${d.color}">${dirProg[d.id]}%</div>
+    </div>
+  `).join('');
+}
+
+function renderMissions() {
+  const box = document.getElementById('missions-list');
+  const list = state.missions.filter(m => m.status === 'active');
+  if (!list.length) {
+    box.innerHTML = `<div class="empty"><div class="icon">🎯</div>Нет активных миссий<br><button class="btn btn-primary btn-sm" style="margin-top:12px;width:auto" onclick="openModal('mission')">Создать</button></div>`;
+    return;
+  }
+  box.innerHTML = list.map(m => {
+    const dir = state.directions.find(d => d.id === m.directionId);
+    const pct = calcMissionProgress(m);
+    const photos = (m.photos || []).slice(0, 3);
+    let meta = '';
+    if (m.directionId === 'body' && m.targetRelief) {
+      const cur = RELIEF_LEVELS.find(r => r.id === (m.currentRelief || 'light'));
+      const tgt = RELIEF_LEVELS.find(r => r.id === m.targetRelief);
+      meta = `${dir ? dir.icon + ' ' + dir.name : ''} · ${cur ? cur.label : '—'} → ${tgt ? tgt.label : '—'}`;
+    } else {
+      meta = `${dir ? dir.icon + ' ' + dir.name : ''} · ${formatNum(m.currentValue || 0)} / ${formatNum(m.targetValue || 0)} ${m.unit || ''}`;
+    }
+    return `
+      <div class="mission-compact" id="mission-${m.id}" onclick="toggleMission('${m.id}')">
+        <div class="mission-compact-top">
+          <div class="mission-compact-title">${escapeHtml(m.title)}</div>
+          <div class="mission-compact-pct">${pct}%</div>
+        </div>
+        <div class="mission-compact-meta">${meta}</div>
+        <div class="mission-detail">
+          ${m.description ? `<div style="font-size:13px;margin-bottom:8px;color:var(--text-muted)">${escapeHtml(m.description)}</div>` : ''}
+          <div class="dir-bar" style="margin-bottom:10px"><div class="dir-bar-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--gold-dim),var(--gold))"></div></div>
+          ${photos.length ? `<div class="photo-thumbs">${photos.map(p => `<img src="${p}">`).join('')}</div>` : ''}
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-primary" style="flex:1" onclick="event.stopPropagation();openModal('update-mission','${m.id}')">Обновить</button>
+            <button class="btn btn-sm btn-ghost" style="flex:1" onclick="event.stopPropagation();openMissionEdit('${m.id}')">✏️ Изменить</button>
+            <button class="btn btn-sm btn-ghost" style="flex:1" onclick="event.stopPropagation();addMissionPhoto('${m.id}')">📷 Фото</button>
+            <button class="btn btn-sm btn-ghost" style="flex:1;color:var(--green);border-color:var(--green)" onclick="event.stopPropagation();completeMission('${m.id}')">✓ Готово</button>
+            <button class="btn btn-sm btn-ghost" style="flex:1;color:var(--red);border-color:var(--red)" onclick="event.stopPropagation();deleteMission('${m.id}')">Удалить</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function toggleMission(id) {
+  const el = document.getElementById('mission-' + id);
+  if (el) el.classList.toggle('open');
+}
+
+function deleteMission(id) {
+  if (!confirm('Удалить эту миссию безвозвратно?')) return;
+  state.missions = state.missions.filter(m => m.id !== id);
+  save();
+  closeModal();
+  renderAll();
+  showToast('Миссия удалена');
+}
+
+function openMissionEdit(id) {
+  const m = state.missions.find(x => x.id === id);
+  if (!m) return;
+  const isBody = m.directionId === 'body';
+  const html = `
+    <div class="modal-header"><div class="modal-title">Изменить миссию</div><button class="modal-close" onclick="closeModal()">×</button></div>
+    <div class="form-group"><label class="form-label">Название</label>
+      <input class="form-input" id="em-title" value="${escapeHtml(m.title)}"></div>
+    <div class="form-group"><label class="form-label">Направление</label>
+      <select class="form-select" id="em-direction" onchange="onEditMissionDirChange()">
+        ${state.directions.map(d => `<option value="${d.id}" ${d.id===m.directionId?'selected':''}>${d.icon} ${d.name}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Описание</label>
+      <textarea class="form-textarea" id="em-desc">${escapeHtml(m.description || '')}</textarea>
+    </div>
+    <div id="em-fields-normal" style="${isBody?'display:none':''}">
+      <div class="form-group"><label class="form-label">Текущее значение</label>
+        <input class="form-input" id="em-current" type="number" value="${m.currentValue || 0}"></div>
+      <div class="form-group"><label class="form-label">Целевое значение</label>
+        <input class="form-input" id="em-target" type="number" value="${m.targetValue || 0}"></div>
+      <div class="form-group"><label class="form-label">Единица</label>
+        <input class="form-input" id="em-unit" value="${escapeHtml(m.unit || '')}" placeholder="₽, кг, подписчиков..."></div>
+    </div>
+    <div id="em-fields-body" style="${isBody?'':'display:none'}">
+      <div class="form-group"><label class="form-label">Текущий вес (кг)</label>
+        <input class="form-input" id="em-weight" type="number" value="${m.currentWeight || m.currentValue || ''}"></div>
+      <div class="form-group"><label class="form-label">Целевой вес (кг)</label>
+        <input class="form-input" id="em-target-weight" type="number" value="${m.targetWeight || m.targetValue || ''}"></div>
+      <div class="form-group"><label class="form-label">Текущий рельеф</label>
+        <select class="form-select" id="em-current-relief">
+          ${RELIEF_LEVELS.map(r => `<option value="${r.id}" ${(m.currentRelief||'light')===r.id?'selected':''}>${r.label}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Целевой рельеф</label>
+        <select class="form-select" id="em-target-relief">
+          ${RELIEF_LEVELS.map(r => `<option value="${r.id}" ${(m.targetRelief||'good')===r.id?'selected':''}>${r.label}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="saveMissionEdit('${m.id}')">Сохранить</button>
+    <button class="btn btn-ghost" style="margin-top:8px;width:100%;color:var(--red);border-color:var(--red)" onclick="deleteMission('${m.id}')">Удалить миссию</button>
+  `;
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('active');
+}
+
+function onEditMissionDirChange() {
+  const dir = document.getElementById('em-direction').value;
+  document.getElementById('em-fields-normal').style.display = dir === 'body' ? 'none' : '';
+  document.getElementById('em-fields-body').style.display = dir === 'body' ? '' : 'none';
+}
+
+function saveMissionEdit(id) {
+  const m = state.missions.find(x => x.id === id);
+  if (!m) return;
+  m.title = document.getElementById('em-title').value.trim() || m.title;
+  m.directionId = document.getElementById('em-direction').value;
+  m.description = document.getElementById('em-desc').value.trim();
+  if (m.directionId === 'body') {
+    m.currentWeight = Number(document.getElementById('em-weight').value) || 0;
+    m.targetWeight = Number(document.getElementById('em-target-weight').value) || 0;
+    m.currentValue = m.currentWeight;
+    m.targetValue = m.targetWeight;
+    m.currentRelief = document.getElementById('em-current-relief').value;
+    m.targetRelief = document.getElementById('em-target-relief').value;
+    m.unit = 'кг';
+  } else {
+    m.currentValue = Number(document.getElementById('em-current').value) || 0;
+    m.targetValue = Number(document.getElementById('em-target').value) || 0;
+    m.unit = document.getElementById('em-unit').value.trim();
+    m.currentRelief = null;
+    m.targetRelief = null;
+  }
+  save();
+  closeModal();
+  renderAll();
+  showToast('Миссия обновлена');
+}
+
+function completeMission(id) {
+  const m = state.missions.find(x => x.id === id);
+  if (!m) return;
+  if (!confirm('Отметить миссию как выполненную? Она уйдёт с главного экрана и будет в профиле.')) return;
+  m.status = 'done';
+  m.completedAt = new Date().toISOString();
+  if (calcMissionProgress(m) < 100) {
+    // Snap to complete values if not already 100%
+    if (m.targetValue) m.currentValue = m.targetValue;
+    if (m.targetRelief) m.currentRelief = m.targetRelief;
+  }
+  addXp(50);
+  showToast('Миссия выполнена! +50 XP');
+  checkAchievements();
+  save();
+  renderAll();
+}
+
+function maybeAutoCompleteMission(m) {
+  if (!m || m.status === 'done') return;
+  if (calcMissionProgress(m) >= 100) {
+    m.status = 'done';
+    m.completedAt = new Date().toISOString();
+    addXp(50);
+    showToast('Миссия закрыта на 100%! +50 XP');
+    checkAchievements();
+  }
+}
+
+function renderQuests(filter) {
+  currentQuestFilter = filter;
+  const box = document.getElementById('quests-list');
+  let list = [...state.quests];
+  const today = todayStr();
+  const tomorrow = tomorrowStr();
+
+  if (filter === 'today') {
+    // Today: everything due today. NOT items that were only scheduled for a future day.
+    list = list.filter(q => {
+      // Explicitly scheduled for a future day → hide until that day
+      if (q.scheduledFor && q.scheduledFor > today) return false;
+      // Done on a previous day (and not daily reset yet) → hide
+      if (q.status === 'done' && q.completedAt && q.completedAt.slice(0, 10) < today) return false;
+      return true;
+    });
+  } else if (filter === 'tomorrow') {
+    // Tomorrow tab:
+    // - quests scheduled specifically for tomorrow
+    // - daily quests (will appear tomorrow as NOT done)
+    list = list.filter(q => {
+      if (q.scheduledFor === tomorrow) return true;
+      if (q.type === 'daily' && (!q.scheduledFor || q.scheduledFor <= today)) return true;
+      return false;
+    });
+    // In tomorrow view, daily quests always display as pending (not done)
+    list = list.map(q => {
+      if (q.type === 'daily') return { ...q, status: 'active', _previewTomorrow: true };
+      return q;
+    });
+  } else if (filter === 'active') {
+    list = list.filter(q => {
+      if (q.scheduledFor && q.scheduledFor > today) return false;
+      return q.status !== 'done';
+    });
+  } else if (filter === 'done') {
+    list = list.filter(q => q.status === 'done' && (!q.completedAt || q.completedAt.slice(0, 10) === today));
+  }
+
+  list.sort((a, b) => {
+    if (a.status === 'done' && b.status !== 'done') return 1;
+    if (a.status !== 'done' && b.status === 'done') return -1;
+    return new Date(b.createdAt) - new Date(a.createdAt);
+  });
+
+  if (!list.length) {
+    box.innerHTML = `<div class="empty"><div class="icon">⚔️</div>Пока нет квестов</div>`;
+    return;
+  }
+
+  let html = '';
+  if (filter === 'today') {
+    html += `<div class="date-header">Сегодня · ${new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}</div>`;
+  } else if (filter === 'tomorrow') {
+    const t = new Date(); t.setDate(t.getDate() + 1);
+    html += `<div class="date-header">Завтра · ${t.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}</div>`;
+  }
+
+  html += list.map(q => {
+    const dir = state.directions.find(d => d.id === q.directionId);
+    const isPreview = !!q._previewTomorrow; // tomorrow view of a daily — always pending
+    const done = isPreview ? false : q.status === 'done';
+    return `
+      <div class="quest-item ${done ? 'done' : ''}">
+        <div class="quest-check ${done ? 'done' : ''}" ${isPreview ? 'style="opacity:0.4"' : `onclick="event.stopPropagation();toggleQuest('${q.id}')"`}></div>
+        <div style="flex:1;cursor:pointer" onclick="openQuestEdit('${q.id}')">
+          <div class="quest-title">${escapeHtml(q.title)}</div>
+          <div class="quest-meta">
+            ${dir ? `<span>${dir.icon} ${dir.name}</span>` : ''}
+            <span class="quest-xp">+${q.xp} XP</span>
+            ${q.type === 'daily' ? '<span class="badge badge-daily">Ежедневный</span>' : ''}
+            ${q.type === 'weekly' ? '<span class="badge badge-daily">Еженедельный</span>' : ''}
+            ${(q.scheduledFor === tomorrow || isPreview) ? '<span class="badge badge-tomorrow">Завтра</span>' : ''}
+          </div>
+          ${q.result ? `<div style="font-size:12px;color:var(--green);margin-top:4px">💰 ${escapeHtml(q.result)}</div>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+  box.innerHTML = html;
+}
+
+function renderMemory(filter) {
+  currentMemoryFilter = filter;
+  const box = document.getElementById('memory-list');
+  let list = [...state.memories].reverse();
+  if (filter !== 'all') list = list.filter(m => m.type === filter);
+  if (!list.length) {
+    box.innerHTML = `<div class="empty"><div class="icon">📝</div>Архив пуст</div>`;
+    return;
+  }
+  box.innerHTML = list.map(m => {
+    const typeLabel = m.type === 'gratitude' ? '🙏 Благодарность' : m.type === 'result' ? '💰 Результат' : '💡 Мысль';
+    return `
+      <div class="memory-item">
+        <div class="memory-type">${typeLabel}</div>
+        <div class="memory-text">${escapeHtml(m.text)}</div>
+        ${m.amount ? `<div style="color:var(--green);font-size:13px;font-weight:600;margin-top:6px">+${formatNum(m.amount)} ₽</div>` : ''}
+        ${m.photo ? `<img class="photo-preview" src="${m.photo}">` : ''}
+        <div class="memory-date">${formatDate(m.createdAt)}
+          ${(m.tags || []).map(t => `<span class="tag ${m.type==='gratitude'?'gold':''}">${t}</span>`).join('')}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderStats() {
+  document.getElementById('stat-level').textContent = state.player.level;
+  document.getElementById('stat-xp').textContent = formatNum(state.player.totalXp);
+  document.getElementById('stat-quests').textContent = state.quests.filter(q => q.status === 'done').length;
+  document.getElementById('stat-earned').textContent = formatNum(state.player.totalEarned) + ' ₽';
+
+  const dirBox = document.getElementById('stats-directions');
+  dirBox.innerHTML = state.directions.map(d => {
+    const ms = state.missions.filter(m => m.directionId === d.id);
+    const pct = ms.length ? Math.round(ms.reduce((s, m) => s + calcMissionProgress(m), 0) / ms.length) : 0;
+    return `
+      <div class="dir-row">
+        <div class="dir-label">${d.icon} ${d.name}</div>
+        <div class="dir-bar"><div class="dir-bar-fill" style="width:${pct}%;background:${d.color}"></div></div>
+        <div class="dir-pct">${pct}%</div>
+      </div>`;
+  }).join('');
+
+  // Achievements — many levels ahead
+  const levelAchievements = [5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200].map(lvl => ({
+    id: 'level_' + lvl,
+    title: `Уровень ${lvl}`,
+    desc: getRank(lvl),
+    icon: lvl >= 100 ? '🏆' : lvl >= 50 ? '👑' : lvl >= 20 ? '⭐' : '📈'
+  }));
+  const baseAchs = [
+    { id: 'first_quest', title: 'Первые шаги', desc: '1 квест', icon: '✅' },
+    { id: 'quests_10', title: 'Активный', desc: '10 квестов', icon: '⚔️' },
+    { id: 'quests_50', title: 'Машина', desc: '50 квестов', icon: '🔥' },
+    { id: 'quests_100', title: 'Легенда квестов', desc: '100 квестов', icon: '💫' },
+    { id: 'first_mission', title: 'Цель', desc: 'Первая миссия', icon: '🎯' },
+    { id: 'gratitude_3', title: 'Благодарный', desc: '3 благодарности', icon: '🙏' },
+    { id: 'gratitude_30', title: 'Привычка благодарности', desc: '30 благодарностей', icon: '✨' },
+    { id: 'result_money', title: 'Первые деньги', desc: 'Денежный результат', icon: '💰' },
+    { id: 'memory_50', title: 'Архивариус', desc: '50 записей', icon: '📚' }
+  ];
+  const allAchs = [...baseAchs, ...levelAchievements];
+
+  document.getElementById('achievements-list').innerHTML = allAchs.map(a => {
+    const ok = state.achievements.includes(a.id);
+    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;opacity:${ok?1:0.3};border-bottom:1px solid var(--border)">
+      <span style="font-size:20px">${a.icon}</span>
+      <div><div style="font-weight:600;font-size:13px">${a.title}</div><div style="font-size:11px;color:var(--text-muted)">${a.desc}</div></div>
+      ${ok ? '<span style="margin-left:auto;color:var(--green)">✓</span>' : ''}
+    </div>`;
+  }).join('');
+}
+
+function updateMotivation() {
+  const el = document.getElementById('motivation-text');
+  const hour = new Date().getHours();
+  const todayMems = state.memories.filter(m => m.createdAt && m.createdAt.slice(0, 10) === todayStr());
+  const hasGratitude = todayMems.some(m => m.type === 'gratitude');
+  const hasThought = todayMems.some(m => m.type === 'observation');
+  const activeQuests = state.quests.filter(q => q.status !== 'done' && !q.scheduledFor).length;
+
+  let text = '';
+  let warn = false;
+
+  if (hour >= 22 || hour < 5) {
+    if (!hasGratitude) {
+      text = `⚠️ Уже поздно. Запиши благодарность — иначе сегодня сгорит <b>${XP.gratitude} XP</b>.`;
+      warn = true;
+      // Offer notifications once
+      if (!state.settings.notificationsAsked) {
+        setTimeout(() => askNotifications(), 1500);
+      }
+    } else if (!hasThought) {
+      text = `День почти закрыт. Запиши мысль дня — получи <b>+${XP.observation} XP</b>.`;
+    } else {
+      text = `День закрыт. Ты сделал то, что планировал. Прогресс учтён — можно отдыхать.`;
+    }
+  } else if (activeQuests > 5) {
+    text = `Сейчас <b>${activeQuests}</b> активных квестов. Лучше сфокусироваться на 2–3 главных.`;
+    warn = true;
+  } else if (!hasGratitude && hour >= 18) {
+    text = `Вечер. Не забудь благодарность (+${XP.gratitude} XP) и мысль дня.`;
+  } else {
+    text = `Каждое действие = XP. Мысль +${XP.observation}, благодарность +${XP.gratitude}, квест от +${XP.quest_easy}.`;
+  }
+
+  el.innerHTML = text;
+  el.className = 'motivation' + (warn ? ' warn' : '');
+}
+
+// ===== PROFILE CIRCLE =====
+function openProfile() {
+  const dirProg = {};
+  state.directions.forEach(d => {
+    const ms = state.missions.filter(m => m.directionId === d.id && m.status === 'active');
+    dirProg[d.id] = ms.length
+      ? Math.round(ms.reduce((s, m) => s + calcMissionProgress(m), 0) / ms.length)
+      : 0;
+  });
+
+  const colors = state.directions.map(d => d.color);
+  const values = state.directions.map(d => dirProg[d.id] || 0);
+  const n = state.directions.length;
+  const r = 80;
+  const cx = 100, cy = 100;
+  const circ = 2 * Math.PI * r;
+  const seg = circ / n;
+
+  let arcs = '';
+  state.directions.forEach((d, i) => {
+    const pct = (dirProg[d.id] || 0) / 100;
+    const dash = seg * pct;
+    const gap = circ - dash;
+    const offset = -i * seg;
+    arcs += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${d.color}" stroke-width="14"
+      stroke-dasharray="${dash} ${gap}" stroke-dashoffset="${offset}"
+      opacity="0.9" stroke-linecap="butt"/>`;
+    // background track
+    arcs = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${d.color}" stroke-width="14"
+      stroke-dasharray="${seg * 0.92} ${circ - seg * 0.92}" stroke-dashoffset="${offset}"
+      opacity="0.15"/>` + arcs;
+  });
+
+  const html = `
+    <div class="modal-header">
+      <div class="modal-title">Профиль</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div style="text-align:center;margin-bottom:8px">
+      <div style="font-size:18px;font-weight:700">${escapeHtml(state.player.name)}</div>
+      <div style="font-size:13px;color:var(--gold)">${getRank(state.player.level)} · Lv.${state.player.level}</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:4px">Всего XP: ${formatNum(state.player.totalXp)}</div>
+    </div>
+    <div class="profile-circle-wrap">
+      <div class="profile-circle">
+        <svg viewBox="0 0 200 200">${arcs}</svg>
+        <div class="profile-circle-center">
+          <div class="lvl">${state.player.level}</div>
+          <div class="sub">уровень</div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:0 8px">
+      ${state.directions.map(d => `
+        <div class="legend-item">
+          <div class="legend-dot" style="background:${d.color}"></div>
+          <span style="flex:1">${d.icon} ${d.name}</span>
+          <span style="font-weight:600;color:${d.color}">${dirProg[d.id] || 0}%</span>
+        </div>
+      `).join('')}
+    </div>
+    ${(() => {
+      const done = state.missions.filter(m => m.status === 'done');
+      if (!done.length) return '';
+      return `
+        <div style="margin-top:18px;padding:0 4px">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--text-muted)">Выполненные миссии</div>
+          ${done.map(m => {
+            const dir = state.directions.find(d => d.id === m.directionId);
+            return `<div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <div style="flex:1;cursor:pointer" onclick="openMissionEdit('${m.id}')">
+                <div style="font-size:13px;font-weight:600">${escapeHtml(m.title)}</div>
+                <div style="font-size:11px;color:var(--text-dim)">${dir ? dir.icon + ' ' + dir.name : ''} · ${m.completedAt ? formatDate(m.completedAt) : ''}</div>
+              </div>
+              <span style="color:var(--green);font-weight:700;font-size:12px">✓ 100%</span>
+              <button class="btn btn-sm btn-ghost" style="color:var(--red);border:none;padding:4px 8px" onclick="deleteMission('${m.id}')">✕</button>
+            </div>`;
+          }).join('')}
+        </div>`;
+    })()}
+    <button class="btn btn-ghost" style="margin-top:16px;width:100%" onclick="editName()">Изменить имя</button>
+  `;
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('active');
+}
+
+// ===== ACTIONS =====
+function toggleQuest(id) {
+  const q = state.quests.find(x => x.id === id);
+  if (!q) return;
+  if (q.status === 'done') {
+    q.status = 'active';
+    q.completedAt = null;
+  } else {
+    q.status = 'done';
+    q.completedAt = new Date().toISOString();
+    // Daily: stays done TODAY only. Tomorrow tab shows it as pending.
+    // Next calendar day → ensureDailyReset() sets status back to active.
+    addXp(q.xp || XP.quest_medium);
+    showToast(`+${q.xp} XP` + (q.type === 'daily' ? ' · завтра снова' : ''));
+    checkAchievements();
+  }
+  save();
+  renderAll();
+}
+
+function deleteQuest(id) {
+  if (!confirm('Удалить этот квест?')) return;
+  state.quests = state.quests.filter(q => q.id !== id);
+  save();
+  closeModal();
+  renderAll();
+  showToast('Квест удалён');
+}
+
+function openQuestEdit(id) {
+  const q = state.quests.find(x => x.id === id);
+  if (!q) return;
+  const html = `
+    <div class="modal-header"><div class="modal-title">Квест</div><button class="modal-close" onclick="closeModal()">×</button></div>
+    <div class="form-group"><label class="form-label">Название</label><input class="form-input" id="eq-title" value="${escapeHtml(q.title)}"></div>
+    <div class="form-group"><label class="form-label">Направление</label>
+      <select class="form-select" id="eq-direction">${state.directions.map(d => `<option value="${d.id}" ${d.id===q.directionId?'selected':''}>${d.icon} ${d.name}</option>`).join('')}</select>
+    </div>
+    <div class="form-group"><label class="form-label">Тип</label>
+      <select class="form-select" id="eq-type">
+        <option value="regular" ${q.type==='regular'?'selected':''}>Обычный</option>
+        <option value="daily" ${q.type==='daily'?'selected':''}>Ежедневный</option>
+        <option value="weekly" ${q.type==='weekly'?'selected':''}>Еженедельный</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">XP</label>
+      <select class="form-select" id="eq-xp">
+        <option value="10" ${q.xp==10?'selected':''}>10 XP</option>
+        <option value="20" ${q.xp==20?'selected':''}>20 XP</option>
+        <option value="40" ${q.xp==40?'selected':''}>40 XP</option>
+        <option value="60" ${q.xp==60?'selected':''}>60 XP</option>
+        <option value="100" ${q.xp==100?'selected':''}>100 XP</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="saveQuestEdit('${q.id}')">Сохранить</button>
+    <button class="btn btn-ghost" style="margin-top:8px;width:100%;color:var(--red);border-color:var(--red)" onclick="deleteQuest('${q.id}')">Удалить квест</button>
+  `;
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('active');
+}
+
+function saveQuestEdit(id) {
+  const q = state.quests.find(x => x.id === id);
+  if (!q) return;
+  q.title = document.getElementById('eq-title').value.trim() || q.title;
+  q.directionId = document.getElementById('eq-direction').value;
+  q.type = document.getElementById('eq-type').value;
+  q.xp = Number(document.getElementById('eq-xp').value);
+  save();
+  closeModal();
+  renderAll();
+  showToast('Квест обновлён');
+}
+
+function setAvatar(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 800000) return showToast('Фото слишком большое (макс ~800 КБ)');
+  const reader = new FileReader();
+  reader.onload = ev => {
+    state.player.avatar = ev.target.result;
+    save();
+    renderProfile();
+    showToast('Аватар обновлён');
+  };
+  reader.readAsDataURL(file);
+}
+
+function editName() {
+  const name = prompt('Новое имя:', state.player.name);
+  if (name && name.trim()) {
+    state.player.name = name.trim();
+    save();
+    renderAll();
+    showToast('Имя изменено');
+  }
+}
+
+function addMissionPhoto(missionId) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 600000) return showToast('Фото слишком большое');
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const m = state.missions.find(x => x.id === missionId);
+      if (!m) return;
+      if (!m.photos) m.photos = [];
+      m.photos.push(ev.target.result);
+      save();
+      renderMissions();
+      showToast('Фото добавлено');
+    };
+    reader.readAsDataURL(file);
+  };
+  input.click();
+}
+
+function checkAchievements() {
+  const doneQ = state.quests.filter(q => q.status === 'done').length;
+  const grat = state.memories.filter(m => m.type === 'gratitude').length;
+  if (doneQ >= 1) unlockAchievement('first_quest');
+  if (doneQ >= 10) unlockAchievement('quests_10');
+  if (doneQ >= 50) unlockAchievement('quests_50');
+  if (doneQ >= 100) unlockAchievement('quests_100');
+  if (state.missions.length >= 1) unlockAchievement('first_mission');
+  if (grat >= 3) unlockAchievement('gratitude_3');
+  if (grat >= 30) unlockAchievement('gratitude_30');
+  if (state.memories.some(m => m.type === 'result' && m.amount)) unlockAchievement('result_money');
+  if (state.memories.length >= 50) unlockAchievement('memory_50');
+  [5,10,15,20,25,30,40,50,75,100,150,200].forEach(lvl => {
+    if (state.player.level >= lvl) unlockAchievement('level_' + lvl);
+  });
+}
+
+function unlockAchievement(id) {
+  if (!state.achievements.includes(id)) {
+    state.achievements.push(id);
+    showToast('🏆 Достижение!');
+    save();
+  }
+}
+
+// ===== NOTIFICATIONS =====
+function askNotifications() {
+  if (state.settings.notificationsAsked) return;
+  state.settings.notificationsAsked = true;
+  save();
+  if (!('Notification' in window)) return;
+
+  const html = `
+    <div class="modal-header">
+      <div class="modal-title">Ежедневные напоминания</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <p style="font-size:14px;line-height:1.5;color:var(--text-muted);margin-bottom:16px">
+      Каждый день в 23:00 игра может напоминать записать мысли и благодарности.
+      Разрешить уведомления?
+    </p>
+    <button class="btn btn-primary" onclick="enableNotifications()">Да, включить</button>
+    <button class="btn btn-ghost" style="margin-top:8px;width:100%" onclick="closeModal()">Не сейчас</button>
+  `;
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('active');
+}
+
+function enableNotifications() {
+  Notification.requestPermission().then(perm => {
+    if (perm === 'granted') {
+      state.settings.notificationsEnabled = true;
+      save();
+      showToast('Уведомления включены');
+      scheduleDailyCheck();
+    } else {
+      showToast('Разрешение не получено');
+    }
+    closeModal();
+  });
+}
+
+function scheduleDailyCheck() {
+  // Simple check: when app is open around 23:00, show notification
+  // Full background scheduling requires Service Worker (can be added later)
+  if (!state.settings.notificationsEnabled) return;
+  const now = new Date();
+  if (now.getHours() === 23 && now.getMinutes() < 5) {
+    if (Notification.permission === 'granted') {
+      new Notification('LIFE GAME', {
+        body: 'Время записать мысли и благодарности за день',
+        icon: undefined
+      });
+    }
+  }
+}
+
+// ===== MODALS =====
+function openModal(type, data) {
+  const content = document.getElementById('modal-content');
+  let html = '';
+
+  if (type === 'mission') {
+    html = `
+      <div class="modal-header"><div class="modal-title">Новая миссия</div><button class="modal-close" onclick="closeModal()">×</button></div>
+      <button class="btn btn-voice" onclick="startVoice('mission')">🎤 Голосовой ввод</button>
+      <div class="form-group"><label class="form-label">Название</label><input class="form-input" id="m-title" placeholder="Заработать 1.000.000 ₽"></div>
+      <div class="form-group"><label class="form-label">Направление</label>
+        <select class="form-select" id="m-direction">${state.directions.map(d => `<option value="${d.id}">${d.icon} ${d.name}</option>`).join('')}</select>
+      </div>
+      <div id="mission-fields-default">
+        <div class="form-group"><label class="form-label">Текущее значение</label><input class="form-input" id="m-current" type="number" value="0"></div>
+        <div class="form-group"><label class="form-label">Целевое значение</label><input class="form-input" id="m-target" type="number" placeholder="1000000"></div>
+        <div class="form-group"><label class="form-label">Единица</label><input class="form-input" id="m-unit" placeholder="₽ / кг / подписчиков"></div>
+      </div>
+      <div id="mission-fields-body" style="display:none">
+        <div class="form-group"><label class="form-label">Текущий вес (кг)</label><input class="form-input" id="m-weight" type="number" step="0.1" placeholder="68"></div>
+        <div class="form-group"><label class="form-label">Текущая рельефность</label>
+          <select class="form-select" id="m-current-relief">
+            ${RELIEF_LEVELS.map(r => `<option value="${r.id}">${r.label}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Целевая рельефность</label>
+          <select class="form-select" id="m-target-relief">
+            ${RELIEF_LEVELS.map(r => `<option value="${r.id}" ${r.id==='good'?'selected':''}>${r.label}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Целевой вес (кг, опционально)</label><input class="form-input" id="m-target-weight" type="number" step="0.1" placeholder="65"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Описание</label><textarea class="form-textarea" id="m-desc"></textarea></div>
+      <button class="btn btn-primary" onclick="saveMission()">Создать</button>`;
+  }
+
+  if (type === 'quest') {
+    html = `
+      <div class="modal-header"><div class="modal-title">Новый квест</div><button class="modal-close" onclick="closeModal()">×</button></div>
+      <button class="btn btn-voice" onclick="startVoice('quest')">🎤 Голосовой ввод</button>
+      <div class="form-group"><label class="form-label">Название</label><input class="form-input" id="q-title" placeholder="Конкретное действие"></div>
+      <div class="form-group"><label class="form-label">Направление</label>
+        <select class="form-select" id="q-direction">${state.directions.map(d => `<option value="${d.id}">${d.icon} ${d.name}</option>`).join('')}</select>
+      </div>
+      <div class="form-group"><label class="form-label">Тип</label>
+        <select class="form-select" id="q-type">
+          <option value="regular">Обычный</option>
+          <option value="daily">Ежедневный</option>
+          <option value="weekly">Еженедельный</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Когда</label>
+        <select class="form-select" id="q-when">
+          <option value="today">Сегодня</option>
+          <option value="tomorrow">Завтра</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Сложность</label>
+        <select class="form-select" id="q-xp">
+          <option value="10">Лёгкий — 10 XP</option>
+          <option value="20" selected>Средний — 20 XP</option>
+          <option value="40">Сложный — 40 XP</option>
+          <option value="60">Большой — 60 XP</option>
+          <option value="100">Босс — 100 XP</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Результат (опционально)</label><input class="form-input" id="q-result" placeholder="+10.000 ₽ за бота"></div>
+      <button class="btn btn-primary" onclick="saveQuest()">Создать</button>`;
+  }
+
+  if (type === 'memory') {
+    html = `
+      <div class="modal-header"><div class="modal-title">Новая запись</div><button class="modal-close" onclick="closeModal()">×</button></div>
+      <button class="btn btn-voice" onclick="startVoice('memory')">🎤 Голосовой ввод</button>
+      <div class="form-group"><label class="form-label">Тип</label>
+        <select class="form-select" id="mem-type" onchange="toggleResultField()">
+          <option value="observation">💡 Мысль / наблюдение (+${XP.observation} XP)</option>
+          <option value="gratitude">🙏 Благодарность (+${XP.gratitude} XP)</option>
+          <option value="result">💰 Реальный результат (+${XP.result} XP)</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Текст</label><textarea class="form-textarea" id="mem-text" placeholder="Что заметил / за что благодарен..."></textarea></div>
+      <div class="form-group" id="result-amount-group" style="display:none">
+        <label class="form-label">Сумма (₽)</label><input class="form-input" id="mem-amount" type="number" placeholder="10000">
+      </div>
+      <div class="form-group"><label class="form-label">Теги</label><input class="form-input" id="mem-tags" placeholder="работа, идея..."></div>
+      <div class="form-group">
+        <label class="form-label">Фото</label>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="document.getElementById('mem-photo').click()">Выбрать фото</button>
+        <input type="file" id="mem-photo" accept="image/*" onchange="previewMemPhoto(event)">
+        <div id="mem-photo-preview"></div>
+      </div>
+      <button class="btn btn-primary" onclick="saveMemory()">Сохранить</button>`;
+  }
+
+  if (type === 'update-mission' && data) {
+    const m = state.missions.find(x => x.id === data);
+    if (!m) return;
+    if (m.directionId === 'body' && m.targetRelief) {
+      html = `
+        <div class="modal-header"><div class="modal-title">Обновить тело</div><button class="modal-close" onclick="closeModal()">×</button></div>
+        <div style="font-size:14px;margin-bottom:12px">${escapeHtml(m.title)}</div>
+        <button class="btn btn-voice" onclick="startVoice('update')">🎤 Голосовой ввод</button>
+        <div class="form-group"><label class="form-label">Текущий вес (кг)</label><input class="form-input" id="upd-weight" type="number" step="0.1" value="${m.currentWeight || ''}"></div>
+        <div class="form-group"><label class="form-label">Текущая рельефность</label>
+          <select class="form-select" id="upd-relief">
+            ${RELIEF_LEVELS.map(r => `<option value="${r.id}" ${r.id === (m.currentRelief||'light') ? 'selected' : ''}>${r.label}</option>`).join('')}
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="updateBodyProgress('${m.id}')">Сохранить (+${XP.mission_progress} XP)</button>`;
+    } else {
+      html = `
+        <div class="modal-header"><div class="modal-title">Обновить прогресс</div><button class="modal-close" onclick="closeModal()">×</button></div>
+        <div style="font-size:14px;margin-bottom:12px">${escapeHtml(m.title)}</div>
+        <button class="btn btn-voice" onclick="startVoice('update')">🎤 Голосовой ввод</button>
+        <div class="form-group"><label class="form-label">Текущее значение</label><input class="form-input" id="upd-current" type="number" value="${m.currentValue || 0}"></div>
+        <div class="form-group"><label class="form-label">Прибавить</label><input class="form-input" id="upd-add" type="number" placeholder="0"></div>
+        <button class="btn btn-primary" onclick="updateMissionProgress('${m.id}')">Сохранить (+${XP.mission_progress} XP)</button>`;
+    }
+  }
+
+  content.innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('active');
+
+  if (type === 'mission') {
+    document.getElementById('m-direction').addEventListener('change', e => {
+      const isBody = e.target.value === 'body';
+      document.getElementById('mission-fields-default').style.display = isBody ? 'none' : 'block';
+      document.getElementById('mission-fields-body').style.display = isBody ? 'block' : 'none';
+    });
+  }
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('active');
+  if (isListening && recognition) recognition.stop();
+}
+
+function toggleResultField() {
+  const t = document.getElementById('mem-type').value;
+  document.getElementById('result-amount-group').style.display = t === 'result' ? 'block' : 'none';
+}
+
+function previewMemPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 500000) return showToast('Фото слишком большое');
+  const reader = new FileReader();
+  reader.onload = ev => {
+    memPhotoData = ev.target.result;
+    document.getElementById('mem-photo-preview').innerHTML = `<img class="photo-preview" src="${memPhotoData}">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveMission() {
+  const title = document.getElementById('m-title').value.trim();
+  if (!title) return showToast('Введи название');
+  const dirId = document.getElementById('m-direction').value;
+  const mission = {
+    id: 'm_' + Date.now(),
+    title,
+    directionId: dirId,
+    description: document.getElementById('m-desc').value.trim(),
+    status: 'active',
+    photos: [],
+    createdAt: new Date().toISOString()
+  };
+
+  if (dirId === 'body') {
+    mission.currentWeight = Number(document.getElementById('m-weight')?.value) || null;
+    mission.targetWeight = Number(document.getElementById('m-target-weight')?.value) || null;
+    mission.currentRelief = document.getElementById('m-current-relief')?.value || 'light';
+    mission.targetRelief = document.getElementById('m-target-relief')?.value || 'dry';
+    mission.startRelief = mission.currentRelief; // progress starts at 0% from here
+    mission.unit = 'кг';
+    mission.currentValue = mission.currentWeight || 0;
+    mission.targetValue = mission.targetWeight || 0;
+  } else {
+    mission.currentValue = Number(document.getElementById('m-current').value) || 0;
+    mission.targetValue = Number(document.getElementById('m-target').value) || 100;
+    mission.unit = document.getElementById('m-unit').value.trim();
+  }
+
+  state.missions.push(mission);
+  checkAchievements();
+  save();
+  closeModal();
+  renderAll();
+  showToast('Миссия создана');
+}
+
+function saveQuest() {
+  const title = document.getElementById('q-title').value.trim();
+  if (!title) return showToast('Введи название');
+  const when = document.getElementById('q-when').value;
+  const quest = {
+    id: 'q_' + Date.now(),
+    title,
+    directionId: document.getElementById('q-direction').value,
+    type: document.getElementById('q-type').value,
+    xp: Number(document.getElementById('q-xp').value),
+    result: document.getElementById('q-result').value.trim() || null,
+    status: 'active',
+    scheduledFor: when === 'tomorrow' ? tomorrowStr() : null,
+    createdAt: new Date().toISOString()
+  };
+  state.quests.push(quest);
+  save();
+  closeModal();
+  renderAll();
+  showToast(when === 'tomorrow' ? 'Квест на завтра' : 'Квест добавлен');
+}
+
+function saveMemory() {
+  const text = document.getElementById('mem-text').value.trim();
+  if (!text) return showToast('Напиши текст');
+  const type = document.getElementById('mem-type').value;
+  const tags = document.getElementById('mem-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+  const amount = type === 'result' ? Number(document.getElementById('mem-amount').value) || null : null;
+
+  state.memories.push({
+    id: 'mem_' + Date.now(),
+    type, text, tags, amount,
+    photo: memPhotoData || null,
+    createdAt: new Date().toISOString()
+  });
+  memPhotoData = null;
+
+  let xpGain = XP.observation;
+  if (type === 'gratitude') xpGain = XP.gratitude;
+  if (type === 'result') {
+    xpGain = XP.result;
+    if (amount) state.player.totalEarned = (state.player.totalEarned || 0) + amount;
+  }
+  addXp(xpGain);
+  checkAchievements();
+  save();
+  closeModal();
+  renderAll();
+  showToast(type === 'result' && amount ? `+${formatNum(amount)} ₽ · +${xpGain} XP` : `+${xpGain} XP`);
+}
+
+function updateMissionProgress(id) {
+  const m = state.missions.find(x => x.id === id);
+  if (!m) return;
+  const cur = Number(document.getElementById('upd-current').value);
+  const add = Number(document.getElementById('upd-add').value) || 0;
+  m.currentValue = cur + add;
+  addXp(XP.mission_progress);
+  maybeAutoCompleteMission(m);
+  save();
+  closeModal();
+  renderAll();
+  if (m.status !== 'done') showToast(`Прогресс обновлён · +${XP.mission_progress} XP`);
+}
+
+function updateBodyProgress(id) {
+  const m = state.missions.find(x => x.id === id);
+  if (!m) return;
+  m.currentWeight = Number(document.getElementById('upd-weight').value) || m.currentWeight;
+  m.currentRelief = document.getElementById('upd-relief').value;
+  m.currentValue = m.currentWeight || 0;
+  addXp(XP.mission_progress);
+  maybeAutoCompleteMission(m);
+  save();
+  closeModal();
+  renderAll();
+  if (m.status !== 'done') showToast(`Тело обновлено · +${XP.mission_progress} XP`);
+}
+
+// ===== EXPORT / IMPORT =====
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `life-game-backup-${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Данные экспортированы');
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!data.player || !data.missions) throw new Error('bad');
+      if (confirm('Импорт заменит текущие данные. Продолжить?')) {
+        state = data;
+        save();
+        renderAll();
+        showToast('Данные импортированы');
+      }
+    } catch (err) { showToast('Ошибка импорта'); }
+  };
+  reader.readAsText(file);
+}
+
+// ===== UI =====
+function ensureDailyReset() {
+  const today = todayStr();
+  if (state.settings.lastDailyReset === today) return;
+  state.quests.forEach(q => {
+    // Move scheduled items onto today when the date arrives
+    if (q.scheduledFor && q.scheduledFor <= today) {
+      q.scheduledFor = null;
+    }
+    // Daily: every new day starts NOT done
+    if (q.type === 'daily') {
+      q.status = 'active';
+      q.completedAt = null;
+    }
+    // Weekly: reactivate 7 days after last completion
+    if (q.type === 'weekly' && q.status === 'done' && q.completedAt) {
+      const nextDue = new Date(q.completedAt);
+      nextDue.setDate(nextDue.getDate() + 7);
+      if (new Date() >= nextDue) {
+        q.status = 'active';
+        q.completedAt = null;
+      }
+    }
+  });
+  state.settings.lastDailyReset = today;
+  save();
+}
+
+function switchScreen(name) {
+  if (name === 'quests' || name === 'home') ensureDailyReset();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector(`.nav-item[data-screen="${name}"]`).classList.add('active');
+  if (name === 'quests') renderQuests(currentQuestFilter);
+}
+function filterQuests(type) {
+  document.querySelectorAll('#screen-quests .tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`#screen-quests .tab[data-qtab="${type}"]`).classList.add('active');
+  renderQuests(type);
+}
+function filterMemory(type) {
+  document.querySelectorAll('#screen-memory .tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`#screen-memory .tab[data-mtab="${type}"]`).classList.add('active');
+  renderMemory(type);
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+function showLevelUp(lvl) {
+  document.getElementById('level-up-text').textContent = `${getRank(lvl)} · Lv.${lvl}`;
+  document.getElementById('level-up').classList.add('active');
+}
+function closeLevelUp() {
+  document.getElementById('level-up').classList.remove('active');
+}
+
+document.getElementById('modal-overlay').addEventListener('click', e => {
+  if (e.target.id === 'modal-overlay') closeModal();
+});
+
+load();
+if (!localStorage.getItem(STORAGE_KEY) || state.player.name === 'Игрок') {
+  const name = prompt('Как тебя зовут?', 'Игрок');
+  if (name && name.trim()) {
+    state.player.name = name.trim();
+    save();
+  }
+}
+renderAll();
+scheduleDailyCheck();
+</script>
 </body>
 </html>
